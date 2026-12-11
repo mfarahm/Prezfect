@@ -1,0 +1,4024 @@
+﻿
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تحديات الدين المعرفي</title>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome & GSAP -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --pal-blue: #4a6fc4;
+      --pal-darkblue: #33394a;
+      --pal-purple: #e0654f;
+      --pal-slate: #8f929b;
+      --pal-rust: #3f8f8a;
+      --pal-violet: #e0654f;
+      --bg-deep: #fbfaf7;
+      --bg-surface: #f1efe9;
+      --bg-card: #ffffff;
+      --text-primary: #33394a;
+      --text-muted: #585d6b;
+      --border-subtle: rgba(224, 101, 79, 0.22);
+      --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #33394a;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Stage Wrapper */
+    #stage-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, #3c404d 0%, #33394a 100%);
+      position: relative;
+    }
+
+    #deck {
+      width: 100%;
+      height: 100%;
+      max-width: 177.78vh; /* Default 16:9 */
+      max-height: 56.25vw;
+      position: relative;
+      background: linear-gradient(135deg, #fbfaf7 0%, #fde2dc 100%);
+      border: 2px solid var(--pal-purple);
+      box-shadow: 0 30px 90px rgba(51, 57, 74, 0.65), 0 0 40px rgba(224, 101, 79, 0.25);
+      overflow: hidden;
+      transition: max-width 0.4s var(--transition-smooth), max-height 0.4s var(--transition-smooth);
+    }
+
+    /* Top Palette Bar */
+    #deck::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--pal-blue) 0%, var(--pal-purple) 25%, var(--pal-rust) 50%, var(--pal-violet) 75%, var(--pal-darkblue) 100%);
+      z-index: 20;
+    }
+
+    /* Aspect Ratio Modes */
+    #deck.ratio-16-9 {
+      max-width: 177.78vh;
+      max-height: 56.25vw;
+    }
+
+    #deck.ratio-4-3 {
+      max-width: 133.33vh;
+      max-height: 75vw;
+    }
+
+    /* Ambient Background Effect */
+    .ambient-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+    }
+
+    .orb-1 { width: 45%; height: 45%; background: var(--pal-purple); top: -10%; left: -10%; opacity: 0.15; }
+    .orb-2 { width: 40%; height: 40%; background: var(--pal-rust); bottom: -15%; right: -10%; opacity: 0.12; }
+
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(224, 101, 79, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(224, 101, 79, 0.04) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 45%, transparent 95%);
+    }
+
+    /* Slides Base - Mod 2: Generous Top Padding (~2.2cm / 64px) */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 64px 4.5% 4.5% 4.5%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+      z-index: 1;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 2;
+    }
+
+    /* Typography - Mod 1: Enlarged Proportional Projector-Friendly Font Sizes */
+    h1, h2, h3, .kpi-num { font-family: var(--font-head); }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(0.95rem, 1.15vw, 1.12rem);
+      font-weight: 800;
+      color: var(--pal-purple);
+      letter-spacing: 0.3px;
+      margin-bottom: 0.25rem;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 3.5px;
+      background: var(--pal-rust);
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .slide-title {
+      font-size: clamp(1.55rem, 2.4vw, 2.3rem);
+      font-weight: 900;
+      line-height: 1.24;
+      color: var(--pal-darkblue);
+    }
+
+    .slide-sub-heading {
+      font-family: var(--font-head);
+      font-size: clamp(1.15rem, 1.55vw, 1.45rem);
+      font-weight: 800;
+      color: var(--pal-rust);
+      margin-top: 2px;
+    }
+
+    .highlight-gold {
+      background: linear-gradient(135deg, var(--pal-purple), var(--pal-rust));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Content Slide Split Layout: Right Content, Left Visual Frame */
+    .content-split {
+      display: grid;
+      grid-template-columns: 1fr 250px;
+      gap: 1.4rem;
+      align-items: center;
+      flex: 1;
+      margin-top: 0.45rem;
+      min-height: 0;
+    }
+
+    .main-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.6rem;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .visual-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .asset-frame {
+      width: 240px;
+      height: 240px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(253, 226, 220, 0.85));
+      box-shadow: 0 18px 40px rgba(224, 101, 79, 0.14), 0 0 0 1px rgba(224, 101, 79, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: floatGentle 5.5s ease-in-out infinite;
+    }
+
+    .asset-frame.circle {
+      border-radius: 50%;
+    }
+
+    .asset-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      position: relative;
+      z-index: 2;
+    }
+
+    .asset-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--pal-purple);
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 1rem;
+      z-index: 1;
+    }
+
+    .asset-fallback i {
+      font-size: 2.6rem;
+      color: var(--pal-rust);
+      opacity: 0.85;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-9px) scale(1.015); }
+    }
+
+    /* Cover Slide Specifics */
+    .cover-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      border-bottom: 1.5px solid var(--border-subtle);
+      padding-bottom: 0.7rem;
+    }
+
+    .univ-info {
+      font-family: var(--font-head);
+      font-size: clamp(0.95rem, 1.18vw, 1.12rem);
+      font-weight: 700;
+      color: var(--pal-darkblue);
+      line-height: 1.55;
+      border-right: 4px solid var(--pal-purple);
+      padding-right: 14px;
+    }
+
+    .logos-pair {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Mod 3: Circular University and Faculty Logos */
+    .logo-box {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--pal-purple);
+      box-shadow: 0 6px 16px rgba(51, 57, 74, 0.1);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0.5px;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: contain;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-main-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 0.62fr;
+      gap: 1.8rem;
+      align-items: center;
+      flex: 1;
+      padding-top: 0.5rem;
+    }
+
+    .cover-title {
+      font-size: clamp(1.85rem, 2.95vw, 2.8rem);
+      font-weight: 900;
+      line-height: 1.26;
+      color: var(--pal-darkblue);
+      margin-bottom: 0.65rem;
+    }
+
+    .cover-subtitle {
+      font-family: var(--font-head);
+      font-size: clamp(1.2rem, 1.65vw, 1.55rem);
+      font-weight: 700;
+      color: var(--pal-rust);
+      background: rgba(63, 143, 138, 0.08);
+      border-right: 4px solid var(--pal-rust);
+      padding: 0.55rem 1.1rem;
+      border-radius: 0 12px 12px 0;
+      display: inline-block;
+			margin-top: 25px;
+    }
+
+    /* Mod 4 & Mod 5: Presenter Card Pushed Down ~3cm (95px) with Larger Text & 3x Larger Photo */
+    .presenter-wrapper {
+      margin-top: 95px;
+    }
+
+    .presenter-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 22px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid var(--border-subtle);
+      border-radius: 26px;
+      padding: 0.95rem 1.6rem;
+      box-shadow: 0 14px 32px rgba(224, 101, 79, 0.12);
+			transform: scale(.90); /* 0.8 تعني 80% من حجمه الحالي (يمكنك جعلها 0.75 أو 0.85) */
+      transform-origin: right center; /* يحافظ على محاذاة الصندوق لليمين ولا يترك فراغاً */
+    }
+
+    .presenter-photo {
+      width: 185px;
+      height: 185px;
+      border-radius: 50%;
+      border: 3.5px solid var(--pal-purple);
+      box-shadow: 0 8px 22px rgba(224, 101, 79, 0.28);
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      background: #fde2dc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s ease;
+    }
+
+    .presenter-card:hover .presenter-photo {
+      transform: scale(1.04);
+    }
+
+    .presenter-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: relative;
+      z-index: 2;
+    }
+
+    .presenter-details {
+      font-size: clamp(1.08rem, 1.32vw, 1.25rem);
+      line-height: 1.6;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .presenter-details .prep-label {
+      font-size: clamp(1.50rem, 1.18vw, 1.1rem);
+      color: var(--pal-rust);
+      font-weight: 800;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .presenter-details strong {
+      font-family: var(--font-head);
+      font-size: clamp(1.38rem, 1.75vw, 1.68rem);
+      color: var(--pal-purple);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Reusable Cards, Lists, Grids & Callouts - Mod 1 Enlarged Text */
+    .lead-box {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-right: 4px solid var(--pal-blue);
+      border-radius: 12px;
+      padding: 0.65rem 1rem;
+      font-size: clamp(1rem, 1.22vw, 1.15rem);
+      line-height: 1.52;
+      color: var(--pal-darkblue);
+      font-weight: 750;
+    }
+
+    .callout-box {
+      background: linear-gradient(90deg, rgba(224, 101, 79, 0.09), rgba(63, 143, 138, 0.08));
+      border: 1.5px solid rgba(224, 101, 79, 0.28);
+      border-right: 5px solid var(--pal-rust);
+      border-radius: 14px;
+      padding: 0.65rem 1.05rem;
+      font-size: clamp(1.20rem, 1.16vw, 1.1rem);
+      line-height: 1.48;
+      color: var(--pal-darkblue);
+      font-weight: 500;
+      box-shadow: 0 6px 18px rgba(224, 101, 79, 0.07);
+    }
+
+    .callout-box strong {
+		  font-size: 1.15rem !important;
+      color: var(--pal-rust);
+      font-family: var(--font-head);
+    }
+
+    .dual-callout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .triple-callout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    .items-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+
+.items-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+
+    .items-grid-3 .mini-text {
+      font-size: 1.30rem !important; /* حجم الخط المطلوب */
+      line-height: 1.20 !important; /* مسافة الأسطر */
+    }
+
+    .items-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+    }
+
+    .mini-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 0.62rem 0.85rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 5px 15px rgba(51, 57, 74, 0.04);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .mini-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--pal-purple);
+    }
+
+    .mini-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(224, 101, 79, 0.12), rgba(74, 111, 196, 0.12));
+      color: var(--pal-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      font-family: var(--font-head);
+      font-weight: 900;
+    }
+
+    .mini-card:nth-child(even) .mini-icon {
+      color: var(--pal-rust);
+      background: rgba(63, 143, 138, 0.12);
+    }
+
+    .mini-text {
+      font-size: clamp(1.30rem, 1.14vw, 1.08rem);
+      line-height: 1.44;
+      color: var(--pal-darkblue);
+      font-weight: 500;
+    }
+
+    .mini-text strong {
+      font-family: var(--font-head);
+      color: var(--pal-purple);
+      display: block;
+      font-size: clamp(0.98rem, 1.18vw, 1.12rem);
+      margin-bottom: 2px;
+    }
+
+    /* Custom Styled Table - Mod 1 Enlarged Text */
+    .styled-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 5px;
+      font-size: clamp(0.95rem, 1.15vw, 1.08rem);
+    }
+
+    .styled-table th {
+      background: linear-gradient(90deg, var(--pal-darkblue), var(--pal-purple));
+      color: #ffffff;
+      font-family: var(--font-head);
+      font-weight: 800;
+      padding: 0.5rem 0.9rem;
+      text-align: right;
+      font-size: clamp(0.98rem, 1.18vw, 1.12rem);
+    }
+
+    .styled-table th:first-child { border-radius: 0 10px 10px 0; }
+    .styled-table th:last-child { border-radius: 10px 0 0 10px; }
+
+    .styled-table td {
+      background: #ffffff;
+      padding: 0.48rem 0.9rem;
+      color: var(--pal-darkblue);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      line-height: 1.38;
+      font-weight: 700;
+    }
+
+    .styled-table td:first-child {
+      border-right: 3px solid var(--pal-purple);
+      border-radius: 0 10px 10px 0;
+      font-family: var(--font-head);
+      font-weight: 700;
+      color: var(--pal-purple);
+    }
+
+    .styled-table td:last-child {
+      border-left: 1px solid var(--border-subtle);
+      border-radius: 10px 0 0 10px;
+    }
+
+    /* Timeline / Process Steps */
+    .timeline-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      position: relative;
+    }
+
+    .timeline-row-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.55rem;
+    }
+
+    .timeline-row-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.5rem;
+    }
+
+    .stage-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-subtle);
+      border-top: 4px solid var(--pal-purple);
+      border-radius: 14px;
+      padding: 0.68rem 0.75rem;
+      box-shadow: 0 6px 16px rgba(51, 57, 74, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stage-card:nth-child(2n) { border-top-color: var(--pal-rust); }
+    .stage-card:nth-child(3n) { border-top-color: var(--pal-blue); }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-head);
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--pal-rust);
+    }
+
+    .stage-title {
+      font-family: var(--font-head);
+      font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+      font-weight: 800;
+      color: var(--pal-darkblue);
+      line-height: 1.3;
+    }
+
+    .stage-desc {
+      font-size: clamp(1.15rem, 1.06vw, 1rem);
+      line-height: 1.25;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stage-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: clamp(1.10rem, 1.04vw, 0.98rem);
+      line-height: 1.38;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stage-list li::before {
+      content: "• ";
+      color: var(--pal-purple);
+      font-weight: bold;
+    }
+
+    /* Radial / Hub Layout for Slide 7 */
+    .hub-layout {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .hub-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .hub-center {
+      width: 155px;
+      height: 155px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pal-darkblue), var(--pal-purple));
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1.08rem;
+      line-height: 1.35;
+      box-shadow: 0 12px 30px rgba(224, 101, 79, 0.3), 0 0 0 8px rgba(224, 101, 79, 0.12);
+    }
+
+    .hub-center i {
+      font-size: 1.85rem;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+
+    /* Section Title Pill inside multi-part slides */
+    .sec-label {
+      font-family: var(--font-head);
+      font-size: clamp(1rem, 1.2vw, 1.14rem);
+      font-weight: 800;
+      color: var(--pal-blue);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Closing Slide */
+    .closing-box {
+      text-align: center;
+      max-width: 820px;
+      margin: auto;
+      background: linear-gradient(160deg, #ffffff 0%, #fde2dc 100%);
+      border: 2px solid var(--pal-purple);
+      border-radius: 28px;
+      padding: 4rem 3rem;
+      box-shadow: 0 24px 65px rgba(51, 57, 74, 0.16);
+      position: relative;
+    }
+
+    .closing-icon {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 1.2rem auto;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pal-purple), var(--pal-rust));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 10px 25px rgba(224, 101, 79, 0.28);
+    }
+
+    .closing-text {
+      font-family: var(--font-head);
+      font-size: clamp(2.1rem, 3.6vw, 3.3rem);
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: rgba(251, 250, 247, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1.5px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.8rem;
+      z-index: 60;
+      transform: translateY(100%);
+      opacity: 0;
+      transition: transform 0.35s var(--transition-smooth), opacity 0.35s ease;
+    }
+
+    .controls-bar.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .progress-track {
+      position: absolute;
+      top: -2px;
+      right: 0;
+      left: 0;
+      height: 3px;
+      background: rgba(51, 57, 74, 0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 4%;
+      background: linear-gradient(90deg, var(--pal-purple), var(--pal-rust));
+      transition: width 0.45s var(--transition-smooth);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: rgba(224, 101, 79, 0.1);
+      border: 1px solid var(--border-subtle);
+      color: var(--pal-darkblue);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+      font-weight: 700;
+    }
+
+    .nav-btn:hover, .nav-btn.active, .thumb-card:focus {
+      background: var(--pal-purple);
+      border-color: var(--pal-purple);
+      color: #ffffff;
+      outline: none;
+    }
+
+    .slide-counter {
+      font-family: var(--font-head);
+      font-weight: 800;
+      color: var(--pal-rust);
+      font-size: 0.96rem;
+      min-width: 72px;
+      text-align: center;
+    }
+
+ .c ontrols-bar .nav-group,
+.controls-bar .slide-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0px;
+}
+
+.controls-bar #prev-btn,
+.controls-bar #next-btn,
+.controls-bar .prev-btn,
+.controls-bar .next-btn {
+  padding: 2px 4px;
+  font-size: 0.78rem;
+  min-height: 28px;
+  height: 28px;
+  margin: 0;
+}
+
+.controls-bar #slide-counter,
+.controls-bar .slide-counter {
+  font-size: 0.78rem;
+  padding: 0 2px;
+  margin: 0;
+	min-width: 0;
+}
+
+
+    /* Slide Overview Modal */
+    #overview-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(251, 250, 247, 0.98);
+      backdrop-filter: blur(5px);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      padding: 64px 4.5% 4.5rem 4.5%;
+    }
+
+    #overview-modal.open { display: flex; }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1.2rem;
+      overflow-y: auto;
+      padding-bottom: 1rem;
+    }
+
+    .thumb-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+      transition: none !important;
+      box-shadow: 0 4px 12px rgba(51, 57, 74, 0.05);
+    }
+
+    .thumb-card.current {
+      border-color: var(--pal-rust);
+      background: rgba(63, 143, 138, 0.14);
+      transform: scale(0.97);
+      outline: none;
+    }
+
+    .thumb-card:hover, .thumb-card:focus {
+      border-color: var(--pal-purple);
+      background: rgba(224, 101, 79, 0.1);
+      color: var(--pal-darkblue);
+      outline: none;
+    }
+
+/* تقليل عرض عناصر الانتقال لمنع التداخل في الشريط السفلي */
+    #transition-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin-inline-start: 4px;
+      flex-shrink: 0;
+    }
+
+    #transition-picker-wrap .nav-btn {
+      padding: 0.3rem 0.55rem;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .controls-bar .transition-select.nav-btn {
+max-width: 165px;
+      width: 165px;
+      min-width: 210px;
+      padding: 0.3rem 0.55rem;
+      font-size: 0.78rem;
+      text-overflow: ellipsis;
+    }
+
+
+.controls-bar,
+.controls-bar .nav-group,
+.controls-bar .slide-nav,
+#transition-picker-wrap {
+  gap: 3px !important;
+}
+
+.controls-bar > *,
+.controls-bar .nav-group > *,
+.controls-bar .slide-nav > * {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-inline-start: 0 !important;
+  margin-inline-end: 0 !important;
+}
+
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+
+.ratio-4-3,
+.aspect-4-3 {
+  aspect-ratio: 4 / 3;
+}
+
+.ratio-16-9,
+.aspect-16-9 {
+  aspect-ratio: 16 / 9;
+}
+
+
+/* زرّا عن ومساعدة بجوار القائمة المنسدلة */
+/* مجموعة أزرار الأيقونات الدائرية (عن / مساعدة) */
+.info-icon-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 6px;
+  padding-inline-start: 8px;
+  border-inline-start: 1.5px solid rgba(224, 101, 79, 0.22);
+}
+
+.info-circle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(51, 57, 74, 0.16);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  flex-shrink: 0;
+}
+
+/* زر "عن": تدرج كحلي-أزرق ملكي */
+.info-circle-btn.about-btn {
+  background: linear-gradient(135deg, var(--pal-blue), #4a6fc4);
+}
+
+/* زر "مساعدة": تدرج دافئ برتقالي-نحاسي */
+.info-circle-btn.help-btn {
+  background: linear-gradient(135deg, #3f8f8a, #82b6b3);
+}
+
+.info-circle-btn:hover {
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 6px 14px rgba(51, 57, 74, 0.24);
+  filter: brightness(1.08);
+}
+
+.info-circle-btn:active {
+  transform: scale(0.95);
+}
+
+.info-circle-btn:focus-visible {
+  outline: 2px solid var(--pal-purple);
+  outline-offset: 2px;
+}
+
+/* خلفية النافذة المنبثقة */
+.info-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(51, 57, 74, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.info-modal-backdrop[hidden] {
+  display: none;
+}
+
+/* بطاقة النافذة */
+.info-modal-card {
+  width: 100%;
+  max-width: 470px;
+  background: #ffffff;
+  color: #33394a;
+  border-radius: 16px;
+  border: 1px solid rgba(224, 101, 79, 0.16);
+  box-shadow: 0 22px 50px rgba(51, 57, 74, 0.28);
+  overflow: hidden;
+  font-family: var(--font-head);
+}
+
+.info-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #924233, #e0654f);
+  color: #ffffff;
+}
+
+.info-modal-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.info-modal-close {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.info-modal-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.info-modal-body {
+  padding: 18px;
+}
+
+.app-badge {
+  display: inline-block;
+  background: rgba(224, 101, 79, 0.1);
+  color: #e0654f;
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.app-desc {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: #585d6b;
+	text-align: center;
+  margin-inline: auto;
+  max-width: 95%;
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.feature-chip {
+  background: #fbfaf7;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.83rem;
+  font-weight: 650;
+  color: #e0654f;
+}
+
+.modal-divider {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 14px 0;
+}
+
+.author-box {
+  background: #fdfcfb;
+  border: 1px solid rgba(224, 101, 79, 0.22);
+  border-top: 3px solid #e0654f;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.author-role {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.author-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #3f8f8a;
+  margin-top: 3px;
+}
+
+.social-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #585d6b;
+	text-align: center;
+  margin-inline: auto;
+  max-width: 95%;
+  line-height: 1.65;
+  margin-bottom: 8px;
+}
+
+.social-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.social-icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #E0F8F9;
+  text-decoration: none;
+  color: #33394a;
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.social-icon-card:hover {
+  transform: translateY(-2px);
+  border-color: #e0654f;
+  box-shadow: 0 8px 18px rgba(224, 101, 79, 0.12);
+}
+
+.social-icon-frame {
+  width: 22px;
+  height: 22px;
+  border-radius: 12px;
+  background: #fbfaf7;
+  display: grid;
+  place-items: center;
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 14px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #fbfaf7;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.shortcut-row kbd {
+  font-family: inherit;
+  background: #F1FFFC;
+  border: 1px solid #cbd5e1;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #924233;
+}
+
+.help-tip {
+  background: #fef0ee;
+  color: #924233;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  line-height: 1.6;
+	text-align: center;
+}
+
+.app-badge {
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin-inline: auto;
+}
+
+
+/* التشغيل التلقائي للشرائح */
+    .autoplay-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .autoplay-btn {
+      padding: 2px 5px !important;
+      font-size: 0.78rem !important;
+      min-height: 28px;
+      height: 28px;
+			min-width: 65px;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .autoplay-btn.is-playing {
+      background: var(--pal-rust) !important;
+      border-color: var(--pal-rust) !important;
+      color: #ffffff !important;
+    }
+
+    .autoplay-select {
+      padding: 1px 2px !important;
+      font-size: 0.78rem !important;
+      min-height: 28px;
+      height: 28px;
+      width: auto !important;
+      min-width: 50px !important;
+      max-width: 50px !important;
+      cursor: pointer;
+    }
+
+/* تنبيه المتصفحات الموصى بها أسفل نافذة المساعدة */
+    .help-browser-tip {
+      margin-top: 8px;
+      background: #fffbeb;
+      color: #78350f;
+      border: 1px solid #fde68a;
+      border-right: 3.5px solid var(--pal-rust);
+      border-radius: 10px;
+      padding: 3.5px 3.5px;
+      font-size: 0.90rem;
+      line-height: 1.55;
+      text-align: center;
+    }
+/* ===== مخطط الأسبوع ===== */
+:root {
+  --font-head: 'Vazirmatn', 'Cairo', 'Tajawal', sans-serif;
+  --font-body: 'Tajawal', 'Tajawal', 'Cairo', sans-serif;
+  --ink: #33394a; --a1: #e0654f; --a2: #3f8f8a; --b: #4a6fc4;
+  --t1: #fde2dc; --t2: #d5ecea; --t3: #fdf0c8; --t4: #e1e8f8;
+  --bg1: #fbfaf7; --bg2: #f1efe9;
+  --inkrgb: 51, 57, 74; --bg1rgb: 251, 250, 247; --a1rgb: 224, 101, 79; --a2rgb: 63, 143, 138;
+}
+#stage-container { background: radial-gradient(circle at 50% 50%, #3c404d 0%, #12141a 100%); }
+#deck { background: linear-gradient(160deg, #fbfaf7 0%, #f1efe9 100%); border: 0; box-shadow: 0 30px 90px rgba(0,0,0,.6); }
+#deck::before { content: none; }
+.orb { filter: blur(85px); }
+@keyframes orbDrift { from { transform: translate(0,0) scale(1); } to { transform: translate(5%,-6%) scale(1.14); } }
+.grid-overlay { background-image: none; mask-image: none; -webkit-mask-image: none; }
+.eyebrow { letter-spacing: 0; }
+.slide-title { color: var(--ink); }
+.slide-sub-heading { color: var(--pal-rust); }
+.sec-label { color: var(--ink); }
+.highlight-gold { background-image: linear-gradient(90deg, var(--pal-purple), var(--pal-rust), var(--pal-purple)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+@keyframes sheen { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes badgeBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes iconPulse { 0% { box-shadow: 0 0 0 0 rgba(224, 101, 79, .35); } 70%,100% { box-shadow: 0 0 0 10px rgba(224, 101, 79, 0); } }
+.progress-fill { background: linear-gradient(90deg, var(--a1), var(--a2)); }
+
+.mini-card, .stage-card { --tint: var(--t1); }
+.mini-card:nth-child(4n+2), .stage-card:nth-child(2n) { --tint: var(--t3); }
+.mini-card:nth-child(4n+3), .stage-card:nth-child(3n) { --tint: var(--t4); }
+.mini-card:nth-child(4n+4), .stage-card:nth-child(4n) { --tint: color-mix(in srgb, var(--t2) 55%, #fff); }
+.callout-box { --tint: var(--t4); } .lead-box, .presenter-card, .closing-box { --tint: #fff; }
+.mini-card { gap: 12px; }
+.stage-card { border-top: 0; }
+.callout-box strong { color: var(--a2); }
+.presenter-card, .lead-box, .callout-box, .mini-card, .stage-card, .closing-box { background: color-mix(in srgb, var(--tint) 40%, #fff); border: 1.5px solid rgba(var(--a1rgb), .38); border-radius:8px; box-shadow: 0 5px 12px rgba(var(--inkrgb), .06); }
+.asset-frame { background:#fff; border-radius:8px; box-shadow: 0 0 0 5px #fff, 0 0 0 7px rgba(224,101,79,.5), 0 16px 28px rgba(var(--inkrgb), .16); }
+.asset-frame.circle, .asset-frame[style*="500px"] { border-radius:50%; }
+.mini-icon, .mini-card:nth-child(even) .mini-icon { border-radius:14px; background: var(--a1); color:#fff; box-shadow:none; }
+.mini-card:nth-child(even) .mini-icon { background: var(--a2); }
+
+.cover-top-bar { border-bottom: 1.5px solid rgba(var(--a1rgb), .3); }
+.univ-info { border-right: 4px solid var(--a1); }
+.logo-box { border: 2px solid var(--a1); }
+.cover-subtitle { background: var(--t1); color: var(--ink); border:0; border-radius:8px; }
+.presenter-photo { border: 3px solid var(--a1); background: var(--t1); box-shadow:none; }
+.styled-table th { background: var(--ink); background-image:none; }
+.styled-table td:first-child { color: var(--a1); border-right: 4px solid var(--a2); }
+.sec-label i { color: var(--a2); }
+.closing-icon { background: var(--a1); }
+.controls-bar { background: rgba(var(--bg1rgb), .97); }
+.nav-btn { background: rgba(var(--a1rgb), .08); }
+
+#deck { background: #fbfaf7; }
+#deck::before { content:""; position:absolute; top:auto;left:auto;right:auto;bottom:auto;width:auto;height:auto;background:none; top:120px; right:0; width:14px; height:300px; z-index:20; pointer-events:none; border-radius:6px 0 0 6px;
+  background: linear-gradient(180deg,#e0654f 0 52px,transparent 52px 58px,#3f8f8a 58px 110px,transparent 110px 116px,#e6b422 116px 168px,transparent 168px 174px,#4a6fc4 174px 226px,transparent 226px 232px,#8a6fd0 232px 284px,transparent 284px); }
+#deck::after { content:""; position:absolute; top:0; left:0; right:0; height:10px; z-index:20; pointer-events:none; background: repeating-linear-gradient(90deg,#33394a 0 2px,transparent 2px 30px) 0 100% / 100% 6px no-repeat, #f0ede5; }
+.orb { display:none; }
+.slide { padding-right: calc(4.5% + 12px); }
+.eyebrow { background:#fff; color: var(--ink); padding:3px 14px; border-radius:6px; box-shadow: inset 0 0 0 1.5px rgba(51,57,74,.25); }
+.eyebrow::before { width:8px; height:8px; border-radius:2px; background: var(--a1); }
+.slide-title { padding-bottom:10px; border-bottom: 2px solid rgba(51,57,74,.25); }
+.mini-card, .stage-card, .lead-box, .presenter-card, .closing-box { background:#fff; border-color: rgba(51,57,74,.2); }
+
+  </style>
+</head>
+<body>
+
+
+<div id="stage-container">
+
+
+<!-- نافذة: عن -->
+<div class="info-modal-backdrop" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" hidden>
+  <div class="info-modal-card" dir="rtl">
+
+    <div class="info-modal-header">
+      <h3 id="about-modal-title">عن البرنامج</h3>
+      <button type="button" class="info-modal-close" data-close-modal="about-modal" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div class="info-modal-body">
+
+      <div class="about-main-layout">
+
+        <!-- القسم الرئيسي -->
+        <div class="about-content">
+
+          <div class="app-badge">
+            <span class="app-badge-name">برنامج Prezfect للعروض التقديمية الاحترافية</span>
+            <span class="app-badge-version">v1.4.1</span>
+          </div>
+
+          <p class="app-desc">
+            هو عبارة عن بيئة عرض رقمية خفيفة وسريعة مصممة لإدارة الشرائح في العروض الأكاديمية واللقاءات العملية، مع تحكم مباشر أثناء العرض من خلال اختصارات سريعة، وتأثيرات احترافية مختلفة للانتقال السلس بين الشرائح تتميز بالانسيابية والتدفق، ومن مميزات البرنامج ما يلي:
+          </p>
+
+          <div class="features-grid">
+            <div class="feature-chip">⚡ أكثر من 35 تأثير احترافي للانتقالات بين الشرائح</div>
+            <div class="feature-chip">⚡ سهولة التبديل بين تأثيرات الانتقال أثناء العرض ودون تشتت</div>
+            <div class="feature-chip">⚡ تنقل مرن وسلس بين الشرائح من خلال فهرس يستعرضها جميعًا</div>
+            <div class="feature-chip">⚡ وصول فوري للشرائح أثناء العرض من خلال اختصار سريع</div>
+            <div class="feature-chip">⚡ تشغيل تلقائي للشرائح مع تحديد المدة الزمنية للتوقف بينها</div>
+            <div class="feature-chip">⚡ شريط تحكم عملي أسفل الشاشة ذاتي الاختفاء أثناء العرض</div>
+            <div class="feature-chip">⚡ دعم مباشر لأبعاد الشاشة أثناء العرض<br>(16:9 / 4:3)</div>
+            <div class="feature-chip">⚡ تشغيل العرض على الهاتف واستعراض كل مميزاته بفاعلية والانتقال بالسحب يمينًا ويسارًا</div>
+            <div class="feature-chip">⚡ أسلوب عرض جديد واحترافي ومتميز عن عروض البوربوينت</div>
+          </div>
+
+        </div>
+
+        <!-- القسم الجانبي -->
+        <aside class="about-sidebar">
+
+          <!-- الشعار والعبارة التعريفية -->
+          <div class="about-sidebar-mark">
+
+            <img
+              src="Assets/prezfect-logo.png"
+              alt="Prezfect Logo"
+              class="about-sidebar-logo"
+            >
+
+            <small>PROFESSIONAL<br>PRESENTATIONS</small>
+
+          </div>
+
+          <!-- بيانات المطور -->
+          <div class="author-box">
+            <div class="author-role">تطوير</div>
+            <div class="author-name">د. محمد فرح متولي</div>
+          </div>
+
+          <!-- التواصل -->
+          <div class="social-section">
+
+            <div class="social-title">للتواصل</div>
+
+            <a href="https://wa.me/201145333585"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="social-icon-card"
+               title="واتساب">
+
+              <span class="social-icon-frame">
+                <svg viewBox="0 0 24 24" width="23" height="23" fill="#25D366" aria-hidden="true">
+                  <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.763.461 3.484 1.336 5.002L2 22l5.164-1.355a9.93 9.93 0 0 0 4.867 1.242h.004c5.515 0 9.969-4.453 9.969-9.969 0-2.663-1.037-5.167-2.921-7.05A9.908 9.908 0 0 0 12.031 2zm5.822 14.133c-.243.685-1.408 1.31-1.964 1.394-.502.075-1.137.107-1.832-.114-.422-.134-.964-.313-1.658-.612-2.918-1.26-4.824-4.205-4.97-4.399-.146-.195-1.187-1.58-1.187-3.014 0-1.434.751-2.139 1.018-2.431.267-.292.583-.365.778-.365.194 0 .389.002.559.01.179.008.419-.068.656.5.243.583.827 2.017.9 2.163.073.146.121.316.024.51-.097.195-.146.316-.292.487-.146.17-.306.38-.437.51-.146.146-.298.304-.128.596.17.292.756 1.247 1.623 2.019 1.115.994 2.055 1.302 2.347 1.448.292.146.462.122.632-.073.17-.195.729-.85.923-1.142.194-.292.389-.243.656-.146.267.097 1.696.8 1.988.946.292.146.486.219.559.34.073.122.073.705-.17 1.39z"/>
+                </svg>
+              </span>
+
+              <span class="social-link-text">
+                <strong>واتساب</strong>
+                <small>تواصل مباشر</small>
+              </span>
+              <span class="social-link-arrow">←</span>
+
+            </a>
+
+          </div>
+
+          <!-- المزيد من قوالب العروض التقديمية -->
+          <a
+            href="https://prezfect.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="templates-link-card"
+            title="المزيد من قوالب العروض التقديمية">
+
+           <span class="templates-link-icon">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+  </svg>
+</span>
+
+            <span class="templates-link-text">
+              <strong>للمزيد من القوالب</strong>
+              <small>اكتشف تصاميمَ وأفكارًا جديدة لعروضك التقديمية</small>
+            </span>
+
+            <span class="templates-link-arrow">←</span>
+
+          </a>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<style>
+
+/* =========================================
+   تخطيط النافذة الأفقي
+========================================= */
+
+.info-modal-card:has(.about-main-layout) {
+  width: min(900px, 92vw);
+  max-width: 900px;
+}
+
+.info-modal-card:has(.about-main-layout) .info-modal-body {
+  padding: 14px 20px 16px;
+}
+
+.info-modal-header h3 {
+  font-size: 19px;
+}
+
+.about-main-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.about-content {
+  min-width: 0;
+}
+
+
+/* =========================================
+   عنوان البرنامج والإصدار
+========================================= */
+
+.about-content .app-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 13px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.app-badge-name {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.app-badge-version {
+  font-size: 14px;
+  opacity: .75;
+  direction: ltr;
+}
+
+
+/* =========================================
+   وصف البرنامج
+========================================= */
+
+.about-content .app-desc {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 10px;
+  text-align: justify;
+}
+
+
+/* =========================================
+   مميزات البرنامج
+========================================= */
+
+.about-content .features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.about-content .feature-chip {
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+
+/* =========================================
+   الشريط الجانبي
+========================================= */
+
+.about-sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+
+  gap: 3px;
+
+  padding: 9px 10px 8px;
+
+  border-radius: 14px;
+  text-align: center;
+
+  background: linear-gradient(
+    155deg,
+    rgba(37, 211, 102, .075),
+    rgba(37, 211, 102, .025) 55%,
+    rgba(128, 128, 128, .045)
+  );
+
+  border: 1px solid rgba(128, 128, 128, .15);
+
+  min-width: 0;
+}
+
+
+/* =========================================
+   شعار PREZFECT
+========================================= */
+
+.about-sidebar-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  width: 100%;
+  min-height: 70px;
+
+  padding: 4px 0 7px;
+  box-sizing: border-box;
+}
+
+.about-sidebar-logo {
+  display: block;
+
+  width: 100%;
+  max-width: 155px;
+
+  height: 65px;
+
+  object-fit: contain;
+  object-position: center;
+}
+
+.about-sidebar-mark small {
+  display: block;
+
+  font-size: 9px;
+  letter-spacing: 1.3px;
+
+  opacity: .55;
+
+  direction: ltr;
+  text-align: center;
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   بيانات المطور
+========================================= */
+
+.about-sidebar .author-box {
+  padding: 6px 5px;
+
+  border-top: 1px solid rgba(128, 128, 128, .17);
+  border-bottom: 1px solid rgba(128, 128, 128, .17);
+}
+
+.about-sidebar .author-role {
+  font-size: 13px;
+  opacity: .65;
+  margin-bottom: 4px;
+}
+
+.about-sidebar .author-name {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.7;
+}
+
+
+/* =========================================
+   قسم التواصل
+========================================= */
+
+.about-sidebar .social-section {
+  padding: 5px 0 2px;
+}
+
+.about-sidebar .social-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 7px;
+  opacity: .75;
+}
+
+.about-sidebar .social-links {
+  display: block;
+}
+
+
+/* =========================================
+   بطاقة واتساب - تصميم محسّن
+========================================= */
+
+.about-sidebar .social-icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 3px;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 6px 8px;
+
+  text-decoration: none;
+  border-radius: 12px;
+
+  color: inherit;
+
+  background: rgba(37, 211, 102, .10);
+  border: 1px solid rgba(37, 211, 102, .25);
+
+  transition:
+    background .2s ease,
+    transform .2s ease,
+    border-color .2s ease;
+}
+
+.about-sidebar .social-icon-card:hover {
+  background: rgba(37, 211, 102, .17);
+  border-color: rgba(37, 211, 102, .55);
+  transform: translateY(-2px);
+}
+
+.about-sidebar .social-icon-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 40px;
+  height: 40px;
+
+  border-radius: 50%;
+
+  background: rgba(37, 211, 102, .14);
+}
+
+.about-sidebar .social-icon-frame svg {
+  width: 27px;
+  height: 27px;
+}
+
+.social-link-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 3px;
+  text-align: center;
+}
+
+.social-link-text strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.social-link-text small {
+  font-size: 12px;
+  opacity: .7;
+}
+
+.social-link-arrow {
+  display: none;
+}
+
+
+/* =========================================
+   زر المزيد من قوالب العروض التقديمية
+========================================= */
+
+.templates-link-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 8px 8px;
+
+  overflow: hidden;
+
+  text-decoration: none;
+  color: inherit;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(91, 115, 220, .17),
+    rgba(132, 91, 210, .13),
+    rgba(64, 157, 190, .12)
+  );
+
+  border: 1px solid rgba(112, 119, 220, .32);
+
+  box-shadow:
+    0 3px 12px rgba(100, 100, 190, .07),
+    inset 0 1px 0 rgba(255, 255, 255, .12);
+
+  transition:
+    transform .22s ease,
+    box-shadow .22s ease,
+    border-color .22s ease,
+    background .22s ease;
+}
+
+.templates-link-card:hover {
+  transform: translateY(-3px);
+
+  background: linear-gradient(
+    145deg,
+    rgba(91, 115, 220, .25),
+    rgba(132, 91, 210, .22),
+    rgba(64, 157, 190, .19)
+  );
+
+  border-color: rgba(112, 119, 220, .6);
+
+  box-shadow:
+    0 7px 17px rgba(100, 100, 190, .15),
+    inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+.templates-link-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 10px;
+
+  font-size: 21px;
+  font-weight: 700;
+
+  color: #8974dc;
+
+  background: rgba(133, 111, 220, .16);
+
+  box-shadow: 0 2px 8px rgba(100, 90, 200, .08);
+}
+
+.templates-link-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 4px;
+
+  text-align: center;
+}
+
+.templates-link-text strong {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.templates-link-text small {
+  font-size: 13px;
+  line-height: 1.3;
+  opacity: .7;
+}
+
+.templates-link-arrow {
+  font-size: 17px;
+  opacity: .65;
+
+  transition: transform .22s ease;
+}
+
+.templates-link-card:hover .templates-link-arrow {
+  transform: translateX(-4px);
+}
+
+
+/* =========================================
+   التذييل الجانبي
+========================================= */
+
+.about-sidebar-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 5px;
+
+  padding-top: 8px;
+
+  border-top: 1px solid rgba(128, 128, 128, .13);
+
+  font-size: 10px;
+  letter-spacing: 1px;
+
+  opacity: .45;
+}
+
+
+/* =========================================
+   الشاشات المتوسطة والصغيرة
+========================================= */
+
+@media (max-width: 650px) {
+
+  .info-modal-card:has(.about-main-layout) {
+    width: min(95vw, 520px);
+    max-width: 520px;
+  }
+
+  .about-main-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .about-content .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-content .app-desc {
+    font-size: 15px;
+  }
+
+  .about-content .feature-chip {
+    font-size: 14px;
+  }
+
+  .about-sidebar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    gap: 9px;
+
+    align-items: center;
+    padding: 10px;
+  }
+
+  .about-sidebar-mark {
+    display: flex;
+    grid-column: 1 / -1;
+
+    min-height: auto;
+    padding: 5px 0 8px;
+  }
+
+  .about-sidebar-logo {
+    max-width: 155px;
+    height: 65px;
+  }
+
+  .about-sidebar .author-box {
+    border: none;
+    padding: 5px;
+  }
+
+  .about-sidebar .social-section {
+    padding: 5px;
+  }
+
+  .templates-link-card {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .templates-link-text {
+    flex: 1;
+  }
+
+  .templates-link-arrow {
+    margin-right: auto;
+  }
+
+  .about-sidebar-footer {
+    grid-column: 1 / -1;
+  }
+
+}
+
+
+/* =========================================
+   الهواتف الصغيرة
+========================================= */
+
+@media (max-width: 380px) {
+
+  .info-modal-card:has(.about-main-layout) .info-modal-body {
+    padding: 13px;
+  }
+
+  .about-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .about-sidebar-mark {
+    grid-column: auto;
+  }
+
+  .templates-link-card {
+    grid-column: auto;
+  }
+
+  .about-sidebar-footer {
+    grid-column: auto;
+  }
+
+}
+
+#about-modal,
+#about-modal * {
+    font-family: "Cairo", "Tahoma", sans-serif;
+}
+
+</style>
+
+
+<!-- نافذة: مساعدة -->
+<div class="info-modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" hidden>
+  <div class="info-modal-card help-modal-card" dir="rtl">
+
+    <div class="info-modal-header">
+      <h3 id="help-modal-title">دليل الاستخدام</h3>
+      <button type="button" class="info-modal-close" data-close-modal="help-modal" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div class="info-modal-body">
+
+      <div class="help-intro-title">
+        دليل مفاتيح اختصارات البرنامج
+      </div>
+
+      <div class="shortcuts-list">
+        <div class="shortcut-row"><span>الشريحة التالية</span><kbd>← سهم يسار • بكرة الماوس لأسفل ↓</kbd></div>
+        <div class="shortcut-row"><span>الشريحة السابقة</span><kbd>→ سهم يمين • بكرة الماوس لأعلى ↑</kbd></div>
+        <div class="shortcut-row"><span>تغيير تأثير الانتقال بين الشرائح</span><kbd>↑ سهم لأعلى / ↓ سهم لأسفل</kbd></div>
+
+        <div class="shortcut-row"><span>استعراض فهرس الشرائح</span><kbd>O</kbd></div>
+        <div class="shortcut-row"><span>الوصول السريع إلى أي شريحة</span><kbd>كتابة رقمها ثم Enter</kbd></div>
+        <div class="shortcut-row"><span>التشغيل التلقائي للشرائح</span><kbd>P</kbd></div>
+
+        <div class="shortcut-row"><span>وضع ملء الشاشة</span><kbd>F</kbd></div>
+        <div class="shortcut-row"><span>وضع العرض العريض (16:9)</span><kbd>W</kbd></div>
+        <div class="shortcut-row"><span>وضع العرض التقليدي (4:3)</span><kbd>S</kbd></div>
+
+        <div class="shortcut-row"><span>إعادة تشغيل الشريحة الحالية</span><kbd>R</kbd></div>
+        <div class="shortcut-row"><span>العودة إلى بداية العرض</span><kbd>B</kbd></div>
+        <div class="shortcut-row"><span>للاستخدام على الهاتف بالسحب←↑↓→</span><kbd>(→/← للشرائح) • (↑/↓ للتأثيرات)</kbd></div>
+
+      </div>
+
+      <div class="help-tips">
+        <div class="help-tip-card effects-tip">
+          <div class="help-tip-heading">
+
+            <span class="help-tip-icon">✧</span>
+            <span>تأثيرات انتقال احترافية</span>
+            <strong class="help-tip-number">35+</strong>
+          </div>
+          <p>يمكنك الاختيار من بين <strong>+35</strong> تأثيرًا مختلفًا للانتقالات، ومنها اختيار <strong>«عشوائي»</strong> الذي يطوف على كل التأثيرات أثناء العرض.</p>
+        </div>
+
+        <div class="help-tip-card browser-tip">
+          <div class="help-tip-heading">
+            <span class="help-tip-icon">◎</span>
+            <span>أفضل متصفحات التشغيل</span>
+          </div>
+          <p>لأفضل أداء للعرض؛ يُفضّل تشغيله على متصفحات <strong>Chrome</strong> أو <strong>Edge</strong> أو <strong>Brave</strong> أو <strong>Opera</strong> (على الكمبيوتر أو الهاتف).</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+
+/* =========================================
+   الخط
+========================================= */
+
+#help-modal,
+#help-modal * {
+  font-family: "Cairo", "Tahoma", sans-serif;
+}
+
+
+/* =========================================
+   هيكل النافذة
+   (الخلفية واللون والحدود تأتي من التصميم العام
+    كما في نافذة "عن" تمامًا)
+========================================= */
+
+.info-modal-card.help-modal-card {
+  width: min(790px, 94vw);
+  max-width: 790px;
+}
+
+.help-modal-card .info-modal-header {
+  margin-bottom: 0;
+  padding-bottom: 10px;
+}
+
+.help-modal-card .info-modal-header h3 {
+  font-size: 19px;
+}
+
+.help-modal-card .info-modal-body {
+  padding: 14px 19px 16px;
+}
+
+
+/* =========================================
+   مقدمة الدليل
+========================================= */
+
+.help-modal-card .help-intro-title {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.7;
+  text-align: center;
+  color: var(--pal-purple);
+}
+
+
+/* =========================================
+   بطاقات الاختصارات
+   حافة 1px رمادية ناعمة واستدارة 9px مثل بطاقات "عن"
+========================================= */
+
+.help-modal-card .shortcuts-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin-bottom: 0;
+}
+
+.help-modal-card .shortcut-row {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  min-width: 0;
+  min-height: 66px;
+
+  margin: 0;
+  padding: 9px 8px;
+
+  border-radius: 9px;
+  border: 1px solid rgba(128, 128, 128, .15);
+  text-align: center;
+
+  background: transparent !important;
+  box-shadow: none;
+
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+.help-modal-card .shortcut-row:hover {
+  border-color: rgba(128, 128, 128, .35);
+  transform: translateY(-1px);
+}
+
+.help-modal-card .shortcut-row > span {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.help-modal-card .shortcut-row kbd {
+  position: relative;
+  isolation: isolate;
+
+  max-width: 100%;
+
+  min-width: 35px;
+  padding: 5px 5px;
+
+  border-radius: 8px;
+  border: 1px solid var(--pal-purple);
+  border-bottom-width: 3px;
+
+  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-surface) 100%) !important;
+
+  box-shadow:
+    0 2px 0 rgba(128, 128, 128, .25),
+    0 4px 8px rgba(128, 128, 128, .18),
+    inset 0 1px 0 var(--bg-card);
+
+  color: var(--pal-blue);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* حذف الطبقة الملونة القديمة، فالوجه الآن متدرج */
+.help-modal-card .shortcut-row kbd::before {
+  content: none;
+}
+
+/* خلفية بطاقة الاختصار الهادئة */
+.help-modal-card .shortcut-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pal-blue);
+  opacity: .07;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
+.help-modal-card .shortcut-row:hover::before {
+  opacity: .15;
+}
+
+/* خلفية المفتاح الهادئة */
+.help-modal-card .shortcut-row kbd::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pal-purple);
+  opacity: .10;
+  pointer-events: none;
+}
+
+
+/* =========================================
+   بطاقات النصائح
+   حافة 1px رمادية ناعمة واستدارة 12px مثل بطاقات الشريط الجانبي في "عن"
+========================================= */
+
+.help-modal-card .help-tips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.help-modal-card .help-tip-card {
+  position: relative;
+  isolation: isolate;
+
+  min-width: 0;
+  margin: 0;
+  padding: 13px 15px;
+
+  border-radius: 12px;
+  border: 1px solid rgba(128, 128, 128, .15);
+
+  background: transparent !important;
+
+  font-size: 12px;
+  text-align: right;
+}
+
+/* خلفيات بطاقتي النصائح الهادئة */
+.help-modal-card .help-tip-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: .12;
+  pointer-events: none;
+}
+
+/* الحافة الغامقة الجانبية لبطاقتي النصائح */
+.help-modal-card .help-tip-card {
+  border-right-width: 4px;
+}
+
+.help-modal-card .effects-tip {
+  border-right-color: var(--pal-blue);
+}
+
+.help-modal-card .browser-tip {
+  border-right-color: var(--pal-rust);
+}
+
+.help-modal-card .effects-tip::before {
+  background: var(--pal-blue);
+}
+
+.help-modal-card .browser-tip::before {
+  background: var(--pal-rust);
+}
+
+.help-modal-card .help-tip-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.help-modal-card .effects-tip .help-tip-heading { color: var(--pal-blue); }
+.help-modal-card .browser-tip .help-tip-heading { color: var(--pal-rust); }
+
+.help-modal-card .help-tip-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+
+  border-radius: 8px;
+  font-size: 16px;
+  background: var(--bg-card);
+}
+
+.help-modal-card .effects-tip .help-tip-icon {
+  color: var(--pal-blue);
+  background: color-mix(in srgb, var(--pal-blue) 13%, var(--bg-card));
+}
+
+.help-modal-card .browser-tip .help-tip-icon {
+  color: var(--pal-rust);
+  background: color-mix(in srgb, var(--pal-rust) 13%, var(--bg-card));
+}
+
+.help-modal-card .help-tip-number {
+  margin-right: auto;
+  font-size: 17px;
+  font-weight: 900;
+  direction: ltr;
+  color: var(--pal-rust);
+}
+
+.help-modal-card .help-tip-card p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0.5px 0.5px;
+  color: var(--text-muted);
+}
+
+.help-modal-card .effects-tip p strong { color: var(--pal-blue); }
+.help-modal-card .browser-tip p strong { color: var(--pal-rust); }
+
+
+/* =========================================
+   الشاشات المتوسطة
+========================================= */
+
+@media (max-width: 620px) {
+
+  .info-modal-card.help-modal-card {
+    width: 94vw;
+    max-width: 500px;
+  }
+
+  .help-modal-card .shortcuts-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .help-modal-card .help-tips {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+/* =========================================
+   الهواتف الصغيرة
+========================================= */
+
+@media (max-width: 380px) {
+
+  .help-modal-card .info-modal-body {
+    padding: 10px;
+  }
+
+  .help-modal-card .shortcuts-list {
+    gap: 6px;
+  }
+
+  .help-modal-card .shortcut-row {
+    min-height: 58px;
+    padding: 6px;
+  }
+
+  .help-modal-card .shortcut-row > span {
+    font-size: 11.5px;
+  }
+
+  .help-modal-card .shortcut-row kbd {
+    font-size: 10.5px;
+  }
+
+}
+
+</style>
+
+
+
+<div id="deck" class="ratio-16-9" role="region" aria-label="عرض تفاعلي">
+
+  <!-- Ambient Background -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+
+
+
+<!-- =====================================================================
+       غلاف العرض (SLIDE 0)
+       Assets:
+- Assets/logo-uni.png (شعار الجامعة)
+- Assets/logo-fac.png (شعار الكلية)
+- Assets/presenter.jpg (صورة المُحاضر)
+- Assets/00.jpg (الصورة العامة للغلاف)
+  ====================================================================== -->
+  <section class="slide active" data-title="غلاف العرض: تحديات الدين المعرفي ومستقبل التعليم" style="padding: 46px 3.5% 3.2% 3.5%;">
+    <div class="cover-top-bar anim-item" style="padding-bottom: 0.45rem;">
+      <div class="univ-info" style="font-size: clamp(1.05rem, 1.3vw, 1.25rem); line-height: 1.45;">
+        جامعة النيل الجديدة<br>
+        كلية الذكاء الاصطناعي<br>
+        قسم نظم المعلومات
+      </div>
+      <div class="logos-pair">
+        <div class="logo-box" title="شعار الجامعة (Assets/logo-uni.png)">
+          <img src="Assets/logo-uni.png" alt="شعار الجامعة" onerror="this.style.display='none'">
+          <div class="asset-fallback" style="font-size:0.7rem;padding:2px;"><i class="fa-solid fa-landmark" style="font-size:1.4rem;"></i>الأزهر</div>
+        </div>
+        <div class="logo-box" title="شعار الكلية (Assets/logo-fac.png)">
+          <img src="Assets/logo-fac.png" alt="شعار الكلية" onerror="this.style.display='none'">
+          <div class="asset-fallback" style="font-size:0.7rem;padding:2px;"><i class="fa-solid fa-graduation-cap" style="font-size:1.4rem;"></i>التربية</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-main-grid" style="gap: 1.2rem; padding-top: 0.25rem;">
+      <div class="hero-content">
+        <div class="eyebrow anim-item" style="font-size: clamp(1.05rem, 1.3vw, 1.25rem);">محاضرة علمية بعنوان:</div>
+        <h1 class="cover-title anim-item" style="font-size: clamp(2.05rem, 3.25vw, 3.1rem); margin-bottom: 0.4rem;">
+        تحديات <span class="highlight-gold">الدين المعرفي</span> ومستقبل التعليم في عصر الذكاء الاصطناعي
+        </h1>
+        <div class="cover-subtitle anim-item" style="margin-top: 12px; font-size: clamp(1.3rem, 1.8vw, 1.7rem);">
+          كيف يؤثر الذكاء الاصطناعي على المهارات المعرفية والإدراكية؟
+        </div>
+        <div class="presenter-wrapper anim-item" style="margin-top: 38px;">
+          <div class="presenter-card">
+            <div class="presenter-photo" title="صورة المحاضر (Assets/presenter.jpg)">
+              <img src="Assets/presenter.jpg" alt="د/ محمد فرح متولي" onerror="this.style.display='none'">
+              <div class="asset-fallback" style="font-size:0.85rem;padding:0;"><i class="fa-solid fa-user-tie" style="font-size:4.2rem;"></i></div>
+            </div>
+            <div class="presenter-details" style="font-size: clamp(1.15rem, 1.42vw, 1.35rem);">
+              <span class="prep-label">إعداد وتقديم</span>
+              <strong style="font-size: clamp(1.5rem, 1.9vw, 1.82rem);">د/ راشد صلاح زهران</strong>
+              أستاذ نظم المعلومات المساعد<br>
+              كلية الذكاء الاصطناعي - جامعة النيل الجديدة
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="visual-side anim-item">
+        <div class="asset-frame circle" style="width:390px;height:390px;" title="Assets/00.jpg">
+          <img src="Assets/00.jpg" alt="تحديات الدين المعرفي ومستقبل التعليم في عصر الذكاء الاصطناعي" onerror="this.style.display='none'">
+          <div class="asset-fallback">
+            <i class="fa-solid fa-brain"></i>
+            <span>Assets/00.jpg</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<div style="width: 100%; display: flex; justify-content: flex-end; margin-top: 8px; pointer-events: none;">
+      <span style="direction: ltr; unicode-bidi: isolate; text-align: left; font-size: clamp(0.75rem, 0.88vw, 0.86rem); color:var(--text-muted, currentColor); opacity: 0.75;">
+        البيانات والجهات الواردة هي أمثلة افتراضية لاستعراض القالب فقط ولا تمت للواقع بأي صلة *
+      </span>
+    </div>
+  </section>
+
+
+  <!-- =====================================================================
+       الشريحة 1: ما "الدّين المعرفي" Cognitive Debt؟ (أسهم هندسية مرسومة بتدريج)
+  ====================================================================== -->
+  <section class="slide" id="slide-debt-1" data-title="1. ما الدّين المعرفي Cognitive Debt؟" style="padding: 44px 3.5% 3% 3.5%;">
+    <div>
+      <div class="eyebrow anim-item">الإطار المفاهيمي • الشريحة 01</div>
+      <h2 class="slide-title anim-item" style="font-size: clamp(1.75rem, 2.7vw, 2.55rem);">٭ ما “الدّين المعرفي” <span style="color:var(--pal-blue);font-size:0.85em;">Cognitive Debt</span>؟</h2>
+    </div>
+
+    <div class="content-split" style="grid-template-columns: 1.08fr 0.92fr; gap: 1rem; margin-top: 0.25rem;">
+      <div class="main-body" style="gap: 0.45rem;">
+        <div class="lead-box anim-item" style="font-size: 1.22rem; line-height: 1.5; padding: 0.6rem 0.95rem;">
+          هو <strong style="color:var(--pal-rust);">تراجع النشاط الذهني والمهارات الإدراكية لدى الفرد</strong> نتيجة الاعتماد على أدوات مساعدة خارجية في أداء مهام معرفية، مما يؤدي لاحقًا إلى <strong style="color:var(--pal-blue);">ضعف القدرة على الفهم والتذكر</strong> بعيدًا عن هذه الأدوات.
+        </div>
+
+        <div class="mini-card anim-item" style="border-right:5px solid var(--pal-blue); padding: 0.65rem 0.95rem;">
+          <div class="mini-icon" style="width:42px;height:42px;font-size:1.15rem;"><i class="fa-solid fa-flask"></i></div>
+          <div class="mini-text" style="font-size: 1.18rem; line-height: 1.45;">
+            <strong style="color:var(--pal-blue); font-size: 1.22rem;">في عصر ما قبل الذكاء الاصطناعي (أو عصر الأدوات التقليدية أو التقنية غير الذكية):</strong>
+            نقوم بصياغة النظرية، ثم نختبرها، ثم نقوّمها، ثم نطورها، ثم نطبقها.. <em>(فالفهم والإدراك يسبق التطبيق)</em>.
+          </div>
+        </div>
+
+        <div class="mini-card anim-item" style="border-right:5px solid var(--pal-rust); padding: 0.65rem 0.95rem;">
+          <div class="mini-icon" style="width:42px;height:42px;font-size:1.15rem;"><i class="fa-solid fa-microchip"></i></div>
+          <div class="mini-text" style="font-size: 1.18rem; line-height: 1.45;">
+            <strong style="color:var(--pal-rust); font-size: 1.22rem;">أما في عصر الذكاء الاصطناعي:</strong>
+            فنحن نغذي الآلة أو الأنظمة ببيانات ضخمة، فتخرج لنا بنتائج دقيقة جدًا، لكننا لا نملك “الكتالوج” أو التفسير العلمي للمنطق الذي اتبعته الآلة للوصول إلى هذه النتيجة.
+          </div>
+        </div>
+      </div>
+
+      <!-- أسهم هندسية كبيرة وملونة وذات شكل مرسوم على اليسار -->
+      <div class="visual-side" style="justify-content:center;">
+        <svg id="arrows-svg-1" viewBox="0 0 560 460" style="width:100%; height:100%; max-height:465px; overflow:visible; filter: drop-shadow(0 12px 24px rgba(15,23,42,0.14));" role="img" aria-label="مقارنة بين معرفة أن الشيء يعمل وفهم كيفية عمله ولماذا يعمل">
+          <defs>
+            <linearGradient id="gradUpArrow" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+            <linearGradient id="gradRightToLeftArrow" x1="100%" y1="0%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#65a30d"/>
+              <stop offset="100%" stop-color="#84cc16"/>
+            </linearGradient>
+            <linearGradient id="gradLeftToRightArrow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#65a30d"/>
+              <stop offset="100%" stop-color="#84cc16"/>
+            </linearGradient>
+            <linearGradient id="gradDownArrow" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 1. سهم يدخل من اليمين إلى اليسار: هناك فرق بين -->
+          <g class="geo-arrow-step" data-step="0" style="opacity:0;">
+            <polygon points="325,112 372,56 372,88 545,88 545,136 372,136 372,168" fill="url(#gradRightToLeftArrow)" stroke="#4d7c0f" stroke-width="2" stroke-linejoin="round"/>
+            <text x="448" y="119" fill="#ffffff" font-family="'Cairo', 'Tajawal', sans-serif" font-weight="900" font-size="23" text-anchor="middle">هناك فرق بين</text>
+          </g>
+
+          <!-- 2. سهم كبير وعريض يصعد إلى أعلى: معرفتنا بأن الشيء يعمل -->
+          <g class="geo-arrow-step" data-step="1" style="opacity:0;">
+            <polygon points="165,8 316,96 244,96 244,218 86,218 86,96 14,96" fill="url(#gradUpArrow)" stroke="#0369a1" stroke-width="2" stroke-linejoin="round"/>
+            <text x="165" y="132" fill="#0f172a" font-family="'Cairo', 'Tajawal', sans-serif" font-weight="900" font-size="22" text-anchor="middle">معرفتنا بأن</text>
+            <text x="165" y="164" fill="#0f172a" font-family="'Cairo', 'Tajawal', sans-serif" font-weight="900" font-size="22" text-anchor="middle">الشيء يعمل</text>
+          </g>
+
+          <!-- 3. سهم يدخل من اليسار إلى اليمين مقابل الأول: وبين -->
+          <g class="geo-arrow-step" data-step="2" style="opacity:0;">
+            <polygon points="235,282 188,226 188,258 15,258 15,306 188,306 188,338" fill="url(#gradLeftToRightArrow)" stroke="#4d7c0f" stroke-width="2" stroke-linejoin="round"/>
+            <text x="112" y="289" fill="#ffffff" font-family="'Cairo', 'Tajawal', sans-serif" font-weight="900" font-size="24" text-anchor="middle">وبين</text>
+          </g>
+
+          <!-- 4. سهم كبير وعريض ينزل إلى أسفل: فهمنا لكيفية عمله ولماذا يعمل -->
+          <g class="geo-arrow-step" data-step="3" style="opacity:0;">
+            <polygon points="395,452 244,364 316,364 316,242 474,242 474,364 546,364" fill="url(#gradDownArrow)" stroke="#9a3412" stroke-width="2" stroke-linejoin="round"/>
+            <text x="395" y="302" fill="#0f172a" font-family="'Cairo', 'Tajawal', sans-serif" font-weight="900" font-size="21" text-anchor="middle">فهمنا لكيفية</text>
+            <text x="395" y="334" fill="#0f172a" font-family="'Cairo', 'Tajawal', sans-serif" font-weight="900" font-size="21" text-anchor="middle">عمله ولماذا</text>
+						<text x="395" y="366" fill="#0f172a" font-family="'Cairo', 'Tajawal', sans-serif" font-weight="900" font-size="21" text-anchor="middle">يعمل</text>
+          </g>
+        </svg>
+
+        <script>
+          (function () {
+            const slide1 = document.getElementById('slide-debt-1');
+            const svg1 = document.getElementById('arrows-svg-1');
+            if (!slide1 || !svg1) return;
+            const steps = Array.from(svg1.querySelectorAll('.geo-arrow-step'));
+
+            const stepMotion = [
+              { from: { opacity: 0, x: 95 }, to: { opacity: 1, x: 0, duration: 0.65, ease: 'power3.out' } },
+              { from: { opacity: 0, y: 110, scaleY: 0.7 }, to: { opacity: 1, y: 0, scaleY: 1, duration: 0.75, ease: 'back.out(1.5)' } },
+              { from: { opacity: 0, x: -95 }, to: { opacity: 1, x: 0, duration: 0.65, ease: 'power3.out' } },
+              { from: { opacity: 0, y: -110, scaleY: 0.7 }, to: { opacity: 1, y: 0, scaleY: 1, duration: 0.75, ease: 'back.out(1.5)' } }
+            ];
+
+            function playArrowsSequence() {
+              if (typeof gsap === 'undefined') return;
+              gsap.killTweensOf(steps);
+              const tl = gsap.timeline({ delay: 0.25 });
+              steps.forEach((el, idx) => {
+                const cfg = stepMotion[idx] || stepMotion[0];
+                gsap.set(el, cfg.from);
+                tl.to(el, Object.assign({}, cfg.to, { clearProps: 'transform' }), idx * 0.48);
+              });
+            }
+
+            if (slide1.classList.contains('active')) playArrowsSequence();
+            const obs = new MutationObserver(() => {
+              if (slide1.classList.contains('active')) playArrowsSequence();
+            });
+            obs.observe(slide1, { attributes: true, attributeFilter: ['class'] });
+          })();
+        </script>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================================
+       الشريحة 5: أمثلة توضيحية - البحث العلمي (Assets/05.jpg)
+  ====================================================================== -->
+  <section class="slide" data-title="5. أمثلة توضيحية: البحث العلمي" style="padding: 44px 3.5% 3% 3.5%;">
+    <div>
+      <div class="eyebrow anim-item">أمثلة توضيحية • الشريحة 05</div>
+      <h2 class="slide-title anim-item" style="font-size: clamp(1.75rem, 2.7vw, 2.55rem);">أمثلة توضيحية: <span style="color:var(--pal-rust);">البحث العلمي</span></h2>
+    </div>
+
+    <div class="content-split" style="gap: 1.1rem; margin-top: 0.25rem;">
+      <div class="main-body" style="gap: 0.45rem;">
+        <div class="lead-box anim-item" style="font-size: 1.12rem; line-height: 1.48; padding: 0.6rem 0.95rem;">
+          قد يستخدم الباحث الذكاء الاصطناعي في: اقتراح عنوان الدراسة، أو صياغة المشكلة، أو مراجعة الأدبيات، أو اقتراح المنهجية المناسبة أو الفرضيات أو الأسئلة، أو تصميم الأداة، أو صياغة النتائج ومناقشتها.. إلخ. فيخرج البحث متماسكًا في ظاهره، منظمًا في بنيته. لكنه مع ذلك يبقى غامضًا، كما أن الباحث يتكون لديه <strong style="color:var(--pal-rust);">دينٌ معرفي</strong> لأنه لم يقطع مسار المعرفة المتعمقة والفهم الصحيح، وهذا يؤدي إلى:
+        </div>
+
+        <div class="items-grid-3" style="gap: 0.45rem;">
+          <div class="mini-card anim-item" style="padding: 0.5rem 0.7rem;"><div class="mini-icon" style="width:32px;height:32px;"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="mini-text" style="font-size: 1.12rem !important; line-height: 1.35 !important;">هشاشة في البناء النظري تظهر عند أول نقاش علمي جاد.</div></div>
+          <div class="mini-card anim-item" style="padding: 0.5rem 0.7rem;"><div class="mini-icon" style="width:32px;height:32px;"><i class="fa-solid fa-ban"></i></div><div class="mini-text" style="font-size: 1.12rem !important; line-height: 1.35 !important;">عجز عن الدفاع عن اختياراته المنهجية.</div></div>
+          <div class="mini-card anim-item" style="padding: 0.5rem 0.7rem;"><div class="mini-icon" style="width:32px;height:32px;"><i class="fa-solid fa-magnifying-glass-minus"></i></div><div class="mini-text" style="font-size: 1.12rem !important; line-height: 1.35 !important;">ضعف القدرة على تطوير البحث أو نقده ذاتيًا.</div></div>
+        </div>
+
+        <div class="sec-label anim-item" style="color:var(--pal-rust); font-size: 1.24rem; margin-top: 2px;">
+          <i class="fa-solid fa-microscope"></i> أين “الدين المعرفي” هنا؟
+        </div>
+
+        <div class="items-grid-2" style="gap: 0.45rem;">
+          <div class="mini-card anim-item" style="padding: 0.52rem 0.75rem;"><div class="mini-icon" style="width:34px;height:34px;">1</div><div class="mini-text" style="font-size: 1.12rem; line-height: 1.38;">تحول البحث من (عملية تفكير ممتدة) إلى (منتج جاهز مُولَّد).</div></div>
+          <div class="mini-card anim-item" style="padding: 0.52rem 0.75rem;"><div class="mini-icon" style="width:34px;height:34px;">2</div><div class="mini-text" style="font-size: 1.12rem; line-height: 1.38;">ضعف التملك المعرفي للأفكار المطروحة.</div></div>
+          <div class="mini-card anim-item" style="padding: 0.52rem 0.75rem;"><div class="mini-icon" style="width:34px;height:34px;">3</div><div class="mini-text" style="font-size: 1.12rem; line-height: 1.38;">تراجع مهارة صياغة الإشكاليات العلمية بأصالة.</div></div>
+          <div class="mini-card anim-item" style="padding: 0.52rem 0.75rem;"><div class="mini-icon" style="width:34px;height:34px;">4</div><div class="mini-text" style="font-size: 1.12rem; line-height: 1.38;">فقدان الخبرة التراكمية التي تنشأ من معاناة التفكير العلمي.</div></div>
+        </div>
+      </div>
+
+      <div class="visual-side anim-item">
+        <div class="asset-frame" title="Assets/05.jpg" style="width: 280px; height: 415px;">
+          <img src="Assets/05.jpg" alt="البحث العلمي" onerror="this.style.display='none'">
+          <div class="asset-fallback"><i class="fa-solid fa-book-journal-whills"></i><span>Assets/05.jpg</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================================
+       الشريحة 7: دراسة Kosmyna et al. (2025) - عنوان الدراسة وأهدافها (Assets/07.jpg)
+  ====================================================================== -->
+  <section class="slide" data-title="7. دراسة Kosmyna et al. (2025): أهداف الدراسة" style="padding: 42px 3.5% 2.8% 3.5%;">
+    <div>
+      <div class="eyebrow anim-item">الدليل العلمي والتجريبي • الشريحة 07</div>
+      <h2 class="slide-title anim-item" style="font-size: clamp(1.5rem, 2.25vw, 2.15rem); line-height: 1.28;">
+        دراسة <span style="color:var(--pal-blue);" dir="ltr">Kosmyna et al. (2025)</span> بعنوان:<br>
+        <span style="color:var(--pal-rust); font-size: 0.9em;">دماغك تحت تأثير (ChatGPT)؛ تراكم الديون المعرفية عند استخدام مساعد ذكاء اصطناعي في مهمة كتابة المقالات</span>
+      </h2>
+    </div>
+
+    <div class="content-split" style="grid-template-columns: 1fr 280px; gap: 1rem; margin-top: 0.25rem;">
+      <div class="main-body" style="gap: 0.55rem;">
+        <div class="sec-label anim-item" style="font-size: 1.28rem;"><i class="fa-solid fa-bullseye"></i> أهداف الدراسة:</div>
+
+        <div class="mini-card anim-item" style="padding: 0.7rem 1rem; border-right:5px solid var(--pal-blue);">
+          <div class="mini-icon"><i class="fa-solid fa-brain"></i></div>
+          <div class="mini-text" style="font-size: 1.15rem; line-height: 1.45;">
+            <strong style="font-size: 1.2rem;">فهم الآثار العصبية والسلوكية:</strong>
+            استكشاف كيف يؤثر الاعتماد على نماذج الذكاء الاصطناعي على العمليات الذهنية أثناء الكتابة.
+          </div>
+        </div>
+
+        <div class="mini-card anim-item" style="padding: 0.7rem 1rem; border-right:5px solid var(--pal-rust);">
+          <div class="mini-icon"><i class="fa-solid fa-gauge-high"></i></div>
+          <div class="mini-text" style="font-size: 1.15rem; line-height: 1.45;">
+            <strong style="font-size: 1.2rem;">قياس "الدّين المعرفي":</strong>
+            من خلال فهم ما إذا كان الاعتماد على أدوات الذكاء الاصطناعي يقلل من النشاط الذهني والمجهود المعرفي أثناء الكتابة، وتحديد التكاليف المعرفية طويلة المدى (مثل تراجع الذاكرة، والتفكير النقدي) مقابل التوفير في الجهد على المدى القصير.
+          </div>
+        </div>
+
+        <div class="mini-card anim-item" style="padding: 0.7rem 1rem; border-right:5px solid var(--pal-blue);">
+          <div class="mini-icon"><i class="fa-solid fa-diagram-project"></i></div>
+          <div class="mini-text" style="font-size: 1.15rem; line-height: 1.45;">
+            <strong style="font-size: 1.2rem;">تحليل الترابطات العصبية الدماغية:</strong>
+            عن طريق مقارنة مستويات الترابط العصبي وشبكات الدماغ لدى مستخدمي الذكاء الاصطناعي عند الكتابة، أو مستخدمي محركات البحث، أو الذين يكتبون بدون أدوات.
+          </div>
+        </div>
+      </div>
+
+      <div class="visual-side anim-item">
+        <div class="asset-frame" title="Assets/07.jpg (صورة غلاف الدراسة)" style="width: 270px; height: 400px;">
+          <img src="Assets/07.jpg" alt="غلاف دراسة Kosmyna et al. 2025" onerror="this.style.display='none'">
+          <div class="asset-fallback"><i class="fa-solid fa-file-lines"></i><span>غلاف الدراسة<br>Assets/07.jpg</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       الشريحة 8: دراسة Kosmyna et al. (2025) - إجراءات الدراسة (Assets/08.jpg)
+  ====================================================================== -->
+  <section class="slide" data-title="8. دراسة Kosmyna et al. (2025): إجراءات الدراسة" style="padding: 42px 3.5% 2.8% 3.5%;">
+    <div>
+      <div class="eyebrow anim-item">الدليل العلمي والتجريبي • الشريحة 08</div>
+      <h2 class="slide-title anim-item" style="font-size: clamp(1.7rem, 2.55vw, 2.4rem);">دراسة <span dir="ltr" style="color:var(--pal-blue);">Kosmyna et al. (2025)</span> — <span style="color:var(--pal-rust);">٭ إجراءات الدراسة</span></h2>
+    </div>
+
+    <div class="content-split" style="grid-template-columns: 1fr 305px; gap: 1rem; margin-top: 0.25rem;">
+      <div class="main-body" style="gap: 0.42rem;">
+        <div class="lead-box anim-item" style="font-size: 1.1rem; line-height: 1.42; padding: 0.48rem 0.85rem;">
+          <strong style="color:var(--pal-blue);">العينة:</strong> 54 مشاركًا (تراوحت أعمارهم بين 18-39 عامًا) من جامعات منطقة بوسطن (أشهرها جامعة هارفارد، ومعهد ماساتشوستس للتكنولوجيا)، وقُسِّموا إلى 3 مجموعات.
+        </div>
+
+        <div class="items-grid-3" style="gap: 0.42rem;">
+          <div class="mini-card anim-item" style="padding: 0.48rem 0.65rem; border-top:3px solid var(--pal-rust);">
+            <div class="mini-text" style="font-size: 1.08rem !important; line-height: 1.32 !important;">
+              <strong style="color:var(--pal-rust);">1- مجموعة الذكاء الاصطناعي:</strong>
+              استخدموا نموذج ChatGPT-4o فقط.
+            </div>
+          </div>
+          <div class="mini-card anim-item" style="padding: 0.48rem 0.65rem; border-top:3px solid var(--pal-blue);">
+            <div class="mini-text" style="font-size: 1.08rem !important; line-height: 1.32 !important;">
+              <strong style="color:var(--pal-blue);">2- مجموعة محركات البحث:</strong>
+              استخدموا الإنترنت دون أدوات ذكاء اصطناعي.
+            </div>
+          </div>
+          <div class="mini-card anim-item" style="padding: 0.48rem 0.65rem; border-top:3px solid var(--pal-rust);">
+            <div class="mini-text" style="font-size: 1.08rem !important; line-height: 1.32 !important;">
+              <strong style="color:var(--pal-rust);">3- مجموعة “الدماغ فقط”:</strong>
+              اعتمدوا في الكتابة على عقولهم فقط دون أي أدوات.
+            </div>
+          </div>
+        </div>
+
+        <div class="callout-box anim-item" style="font-size: 1.06rem; padding: 0.5rem 0.85rem; line-height: 1.38;">
+          <strong>المدة والتبديل التجريبي:</strong> استمرت الدراسة 4 أشهر وشملت 4 جلسات كتابة؛ كل جلسة مدتها 20 دقيقة. كتب كل مشارك مقالات في 3 جلسات متتالية في نفس الظروف، وفي الجلسة الرابعة تم إجراء تبديل بين المجموعات:<br>
+          • <strong style="color:var(--pal-rust);">مجموعة الذكاء الاصطناعي</strong> انتقلت إلى الكتابة بدون أدوات <strong style="color:var(--pal-rust);">(الدماغ فقط)</strong>.<br>
+          • <strong style="color:var(--pal-blue);">مجموعة محركات البحث</strong> انتقلت إلى الكتابة بدون أدوات <strong style="color:var(--pal-blue);">(الدماغ فقط)</strong>.<br>
+          • <strong style="color:var(--pal-rust);">مجموعة “الدماغ فقط”</strong> انتقلت إلى الكتابة <strong style="color:var(--pal-rust);">باستخدام الذكاء الاصطناعي</strong>.
+        </div>
+
+        <div class="lead-box anim-item" style="font-size: 1.06rem; padding: 0.45rem 0.85rem; line-height: 1.38; border-right-color:var(--pal-rust);">
+          <strong style="color:var(--pal-blue);">أدوات القياس:</strong> تم استخدام تخطيط كهربية الدماغ (EEG) لقياس العبء المعرفي، وتحليل المقالات بمعالجة اللغة الطبيعية، ثم تقييمها من قبل معلمين بشريين ونظام ذكاء اصطناعي حاكم.
+        </div>
+      </div>
+
+      <div class="visual-side anim-item">
+        <div class="asset-frame" title="Assets/08.jpg" style="width: 300px; height: 245px;">
+          <img src="Assets/08.jpg" alt="إجراءات دراسة Kosmyna" onerror="this.style.display='none'">
+          <div class="asset-fallback"><i class="fa-solid fa-wave-square"></i><span>Assets/08.jpg</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       الشريحة 18: مقولات استشرافية - B.F. Skinner (Assets/18.jpg)
+  ====================================================================== -->
+  <section class="slide" data-title="18. مقولات استشرافية: B.F. Skinner" style="padding: 44px 3.5% 3% 3.5%;">
+    <div>
+      <div class="eyebrow anim-item">إضاءات فكرية • الشريحة 18</div>
+      <h2 class="slide-title anim-item" style="font-size: clamp(1.75rem, 2.65vw, 2.5rem);">مقولات استشرافية</h2>
+    </div>
+
+    <div class="content-split" style="grid-template-columns: 1.38fr 0.62fr; gap: 1.2rem; margin-top: 0.25rem;">
+      <div class="main-body" style="justify-content:center; gap: 0.65rem;">
+        <div style="background:#fff; border:1.5px solid var(--border-subtle); border-right:6px solid var(--pal-blue); border-radius:18px; padding:0.95rem 1.25rem; box-shadow:0 12px 28px rgba(0,0,0,0.06);" class="anim-item">
+          <i class="fa-solid fa-quote-right" style="color:var(--pal-rust); font-size:1.5rem; opacity:0.85; margin-bottom:4px; display:block;"></i>
+          <p dir="ltr" style="font-family:Georgia, serif; font-style:italic; font-size: 1.18rem; line-height: 1.48; color:#3D348B; text-align:left; margin-bottom:0.55rem;">
+            “The real question is not whether machines think but whether men do. The mystery which surrounds a thinking machine already surrounds a thinking man”
+          </p>
+          <p style="font-family:'Cairo',sans-serif; font-weight:800; font-size: 1.28rem; line-height: 1.5; color:#171717;">
+            ”إن القضية الحقيقية ليست فيما إذا كانت الآلات تفكر، بل فيما إذا كان البشر يفكرون. فالغموض الذي يحيط بآلةٍ تفكر، هو الغموض نفسه الذي يحيط بإنسان يفكر“
+          </p>
+        </div>
+
+        <div class="callout-box anim-item" style="padding: 0.85rem 1.15rem; font-size: 1.15rem; line-height: 1.5;">
+          <strong style="font-size: 1.24rem !important; display:block; margin-bottom:4px;"><i class="fa-solid fa-lightbulb"></i> إسقاط المقولة على الواقع الراهن:</strong>
+          المشكلة الحقيقية ليست في أن البشر باتوا يفكّرون كالآلات، بل في أنهم أصبحوا يُسنِدون عملية التفكير إلى برامج وأدوات ليست ذكية في الحقيقة، ولا تفكّر أصلًا.<br>
+          ولذلك، بقدر ما سوف نستغرب طريقة تفكير الآلة، بقدر ما سنستغرب أن البشر ما زالوا يفكرون في ظل تفشّي الاعتماد على الآلة في التفكير.
+        </div>
+      </div>
+
+      <div class="visual-side anim-item" style="gap:8px;">
+        <div class="asset-frame" title="Assets/18.jpg" style="width: 245px; height: 315px;">
+          <img src="Assets/18.jpg" alt="B.F. Skinner" onerror="this.style.display='none'">
+          <div class="asset-fallback"><i class="fa-solid fa-user-graduate"></i><span>Assets/18.jpg</span></div>
+        </div>
+        <div style="text-align:center; background:#fff; border:1px solid var(--border-subtle); border-radius:14px; padding:0.65rem 1rem; width:245px; box-shadow:0 6px 16px rgba(0,0,0,0.05);">
+          <div dir="ltr" style="font-family:'Cairo',sans-serif; font-weight:900; font-size:1.15rem; color:#3D348B;">B.F. Skinner</div>
+          <div style="font-size:1rem; font-weight:700; color:#171717;">عالم النفس الأمريكي المعروف</div>
+          <div style="font-size:0.9rem; color:var(--pal-rust); font-weight:700;">(توفي في عام 1990)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================================
+       الشريحة الختامية (SLIDE 19)
+  ====================================================================== -->
+  <section class="slide" data-title="الشريحة الختامية: شكرًا لكم على حسن استماعكم" style="padding: 44px 3.5% 3% 3.5%;">
+    <div class="closing-box anim-item" style="border-width:2.5px; max-width: 900px; padding: 4.5rem 3.5rem;">
+      <div class="closing-icon" style="width:92px; height:92px; font-size:2.4rem;">
+        <i class="fa-solid fa-hands-clapping"></i>
+      </div>
+      <p class="closing-text" style="font-size: clamp(2.4rem, 4.1vw, 3.7rem); letter-spacing:0.3px;">
+        <span style="background:linear-gradient(135deg, #3D348B, #F18701); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+          شكرًا لكم على حسن استماعكم
+        </span>
+      </p>
+      <div style="width:140px; height:4px; margin:1.2rem auto 0; border-radius:99px; background:linear-gradient(90deg, #3D348B, #F18701);"></div>
+      <div style="margin-top: 2.2rem; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+        <button class="nav-btn" style="padding: 11px 24px; font-size: 1.05rem; border-color: var(--pal-purple);" onclick="goToSlide(0)">
+          ↻ إعادة العرض من البداية (B)
+        </button>
+        <button class="nav-btn" style="padding: 11px 24px; font-size: 1.05rem;" onclick="toggleOverview()">
+          ⊞ استعراض فهرس الشرائح (O)
+        </button>
+      </div>
+    </div>
+  </section>
+
+    <!-- CONTROLS BAR -->
+    <footer class="controls-bar" id="controls-bar">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-btn" id="prev-btn" title="الشريحة السابقة (→ سهم يمين أو بكرة الماوس لأعلى ↑)">→السابق</button>
+        <span class="slide-counter" id="slide-counter">1 / 25</span>
+        <button class="nav-btn" id="next-btn" title="الشريحة التالية (← سهم يسار أو بكرة الماوس لأسفل ↓)">التــالي←</button>
+      </div>
+
+<!-- زر تأثيرات الانتقال بنفس تصميم باقي الأزرار -->
+
+<div class="autoplay-group" aria-label="التشغيل التلقائي للشرائح">
+        <button type="button" class="nav-btn autoplay-btn" id="autoplay-toggle-btn" title="تفعيل/إيقاف التشغيل التلقائي (A)">
+          <i class="fa-solid fa-play" id="autoplay-icon" aria-hidden="true"></i>
+					</span>تلقائي (P)</span>
+        </button>
+        <select class="nav-btn autoplay-select" id="autoplay-interval-select" aria-label="مدة التوقف بين الشرائح" title="مدة التوقف بين الشرائح">
+          <option value="3000">3ث</option>
+          <option value="5000" selected>5ث</option>
+          <option value="10000">10ث</option>
+          <option value="15000">15ث</option>
+        </select>
+      </div>
+
+   <div id="transition-picker-wrap" style="display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 6px;">
+
+    <select class="nav-btn transition-select" id="transition-effect-select" aria-label="اختيار تأثير الانتقال" title="تبديل تأثيرات الانتقال بين الشرائح (سهم لأعلى ↑ / ↓ سهم لأسفل)"></select>
+
+     <div class="nav-group">
+        <button class="nav-btn" id="btn-16-9" onclick="setAspectRatio('16:9')" title="وضع العرض العريض 16:9 (W)">▭ 16:9 (W)</button>
+        <button class="nav-btn active" id="btn-4-3" onclick="setAspectRatio('4:3')" title="وضع العرض التقليدي 4:3 (S)">▢ 4:3 (S)</button>
+        <button class="nav-btn" onclick="replayCurrentSlide()" title="إعادة تشغيل الشريحة الحالية (R)">↺ (R)</button>
+        <button class="nav-btn" onclick="toggleOverview()" title="استعراض فهرس الشرائح (O)">⊞ (O)</button>
+        <button class="nav-btn" onclick="toggleFullscreen()" title="ملء الشاشة (F)">⤢ (F)</button>
+
+<div class="info-icon-group" role="group" aria-label="معلومات ومساعدة">
+    <button type="button" class="info-circle-btn help-btn" id="open-help-modal-btn" title="دليل الاستخدام" aria-label="مساعدة">
+      <i class="fa-solid fa-question" aria-hidden="true"></i>
+    </button>
+
+    <button type="button" class="info-circle-btn about-btn" id="open-about-modal-btn" title="عن البرنامج" aria-label="عن البرنامج">
+      <i class="fa-solid fa-info" aria-hidden="true"></i>
+    </button>
+
+
+      </div>
+    </footer>
+
+    <!-- OVERVIEW MODAL -->
+    <div id="overview-modal" role="dialog" aria-label="فهرس الشرائح">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="slide-title" style="font-size: 1.7rem;">فهرس شرائح العرض التقديمي للمحاضرة</h2>
+        <button class="nav-btn" onclick="toggleOverview()">إغلاق ✕</button>
+      </div>
+      <div class="overview-grid" id="overview-grid"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const deck = document.getElementById('deck');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const progressFill = document.getElementById('progress-fill');
+  const slideCounter = document.getElementById('slide-counter');
+  const overviewModal = document.getElementById('overview-modal');
+  const overviewGrid = document.getElementById('overview-grid');
+  const controlsBar = document.getElementById('controls-bar');
+
+  let currentSlide = 0;
+  let hideTimer = null;
+  let isWheelLocked = false;
+  let isTransitioning = false;
+
+  let slideNumberBuffer = '';
+  let slideBufferTimer = null;
+
+  function setAspectRatio(ratio) {
+    document.getElementById('btn-16-9').classList.remove('active');
+    document.getElementById('btn-4-3').classList.remove('active');
+
+    if (ratio === '16:9') {
+      deck.className = 'ratio-16-9';
+      document.getElementById('btn-16-9').classList.add('active');
+    } else {
+      deck.className = 'ratio-4-3';
+      document.getElementById('btn-4-3').classList.add('active');
+    }
+  }
+
+  window.addEventListener('wheel', (e) => {
+    if (overviewModal.classList.contains('open')) return;
+    if (isWheelLocked) return;
+
+    isWheelLocked = true;
+    setTimeout(() => { isWheelLocked = false; }, 600);
+
+    if (e.deltaY > 0) {
+      goToSlide(currentSlide + 1);
+    } else if (e.deltaY < 0) {
+      goToSlide(currentSlide - 1);
+    }
+  }, { passive: true });
+
+  function showControls() {
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    controlsBar.classList.add('visible');
+  }
+
+  function scheduleHideControls() {
+    if (hideTimer) return;
+    hideTimer = setTimeout(() => {
+      controlsBar.classList.remove('visible');
+      hideTimer = null;
+    }, 1500);
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    const rect = deck.getBoundingClientRect();
+    const mouseY = e.clientY - rect.top;
+    const threshold = rect.height - 40;
+
+    if (mouseY >= threshold && mouseY <= rect.height) {
+      showControls();
+    } else {
+      if (controlsBar.classList.contains('visible') && !hideTimer) {
+        scheduleHideControls();
+      }
+    }
+  });
+
+  controlsBar.addEventListener('mouseenter', showControls);
+  controlsBar.addEventListener('mouseleave', scheduleHideControls);
+
+  function animateSlideIn(slideEl) {
+    const items = slideEl.querySelectorAll('.anim-item');
+    gsap.killTweensOf(items);
+    gsap.set(items, { clearProps: "all" });
+    gsap.fromTo(items,
+      { opacity: 0, y: 20, scale: 0.98 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.42,
+        stagger: 0.08,
+        ease: "power3.out"
+      }
+    );
+  }
+
+(function () {
+  if (typeof gsap === "undefined") return;
+
+  function getTargets(slideEl) {
+    if (!slideEl) return [];
+    const inner = slideEl.querySelectorAll(
+      ":scope > .slide-inner, :scope > .slide-content, :scope > .content-split, :scope > .slide-body, :scope > .cover-content"
+    );
+    if (inner.length > 0) return Array.from(inner);
+
+    const children = Array.from(slideEl.children).filter(function (el) {
+      return !el.classList.contains("controls-bar") && el.id !== "overview-modal";
+    });
+    return children.length > 0 ? children : [slideEl];
+  }
+
+  const CLEAN_PROPS =
+    "transform,opacity,filter,clipPath,x,y,scale,scaleX,scaleY,rotation,rotationX,rotationY,skewX,skewY";
+
+  const TRANSITION_PRESETS = [
+    // --- 1. الستائر (Curtains & Wipes) ---
+    {
+      name: "✦ 1. ستارة أفقية من اليمين",
+      from: { opacity: 0, clipPath: "inset(0% 0% 0% 100%)" },
+      to: { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.75, ease: "power3.inOut" }
+    },
+    {
+      name: "✦ 2. ستارة أفقية من اليسار",
+      from: { opacity: 0, clipPath: "inset(0% 100% 0% 0%)" },
+      to: { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.75, ease: "power3.inOut" }
+    },
+    {
+      name: "✦ 3. ستارة رأسية من الأعلى",
+      from: { opacity: 0, clipPath: "inset(0% 0% 100% 0%)" },
+      to: { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.75, ease: "power3.inOut" }
+    },
+    {
+      name: "✦ 4. ستارة رأسية من الأسفل",
+      from: { opacity: 0, clipPath: "inset(100% 0% 0% 0%)" },
+      to: { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.75, ease: "power3.inOut" }
+    },
+    {
+      name: "✦ 05. انفتاح الستارتين من المنتصف",
+      from: { opacity: 0, clipPath: "inset(0% 50% 0% 50%)" },
+      to: { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "expo.out" }
+    },
+    {
+      name: "✦ 6. انفتاح أفقي من الأعلى والأسفل",
+      from: { opacity: 0, clipPath: "inset(50% 0% 50% 0%)" },
+      to: { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "expo.out" }
+    },
+
+    // --- 2. الدورانات (Rotations & 3D Flips) ---
+    {
+      name: "✦ 7. دوران كامل 360 درجة",
+      from: { opacity: 0, rotation: 360, scale: 0.75 },
+      to: { opacity: 1, rotation: 0, scale: 1, duration: 0.85, ease: "power3.out" }
+    },
+    {
+      name: "✦ 8. دوران عكسي 360 درجة",
+      from: { opacity: 0, rotation: -360, scale: 0.75 },
+      to: { opacity: 1, rotation: 0, scale: 1, duration: 0.85, ease: "power3.out" }
+    },
+    {
+      name: "✦ 9. بندول دوار من الأعلى",
+      from: { opacity: 0, rotation: 28, y: -40, transformOrigin: "50% 0%" },
+      to: { opacity: 1, rotation: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.5)" }
+    },
+    {
+      name: "✦ 10. قلب بطاقة أفقي 3D",
+      from: { opacity: 0, rotationY: 90, transformPerspective: 1200 },
+      to: { opacity: 1, rotationY: 0, duration: 0.8, ease: "power2.out" }
+    },
+    {
+      name: "✦ 11. قلب بطاقة رأسي 3D",
+      from: { opacity: 0, rotationX: -85, transformPerspective: 1200 },
+      to: { opacity: 1, rotationX: 0, duration: 0.8, ease: "power2.out" }
+    },
+    {
+      name: "✦ 12. دوامة حلزونية مع تصغير",
+      from: { opacity: 0, rotation: 180, scale: 1.25 },
+      to: { opacity: 1, rotation: 0, scale: 1, duration: 0.85, ease: "power3.out" }
+    },
+
+    // --- 3. الارتدادات (Bounces & Back Snaps) ---
+    {
+      name: "✦ 13. ارتداد كرة متتالي من الأعلى",
+      from: { opacity: 0, y: -120 },
+      to: { opacity: 1, y: 0, duration: 0.95, ease: "bounce.out" }
+    },
+    {
+      name: "✦ 14. ارتداد تصاعدي من الأسفل",
+      from: { opacity: 0, y: 110 },
+      to: { opacity: 1, y: 0, duration: 0.9, ease: "bounce.out" }
+    },
+    {
+      name: "✦ 15. ارتداد جانبي بكرة تنط",
+      from: { opacity: 0, x: 110, rotation: 20 },
+      to: { opacity: 1, x: 0, rotation: 0, duration: 0.9, ease: "bounce.out" }
+    },
+    {
+      name: "✦ 16. ارتداد عكسي خفيف للداخل",
+      from: { opacity: 0, scale: 0.72 },
+      to: { opacity: 1, scale: 1, duration: 0.75, ease: "back.out(1.8)" }
+    },
+    {
+      name: "✦ 17. ارتداد مزدوج مع صعود",
+      from: { opacity: 0, y: 70, scale: 0.9 },
+      to: { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "back.out(2.1)" }
+    },
+    {
+      name: "✦ 18. ارتداد دوران مع استقرار",
+      from: { opacity: 0, rotation: -22, scale: 0.85 },
+      to: { opacity: 1, rotation: 0, scale: 1, duration: 0.85, ease: "back.out(1.7)" }
+    },
+
+    // --- 4. المغناطيس والزنبرك (Magnetic & Elastic Snap) ---
+    {
+      name: "✦ 19. انجذاب مغناطيسي من اليمين",
+      from: { opacity: 0, x: 130, scaleX: 1.08 },
+      to: { opacity: 1, x: 0, scaleX: 1, duration: 1.0, ease: "elastic.out(1.1, 0.4)" }
+    },
+    {
+      name: "✦ 20. انجذاب مغناطيسي من اليسار",
+      from: { opacity: 0, x: -130, scaleX: 1.08 },
+      to: { opacity: 1, x: 0, scaleX: 1, duration: 1.0, ease: "elastic.out(1.1, 0.4)" }
+    },
+    {
+      name: "✦ 21. جذب مغناطيسي رأسي",
+      from: { opacity: 0, y: 95, scaleY: 1.08 },
+      to: { opacity: 1, y: 0, scaleY: 1, duration: 1.0, ease: "elastic.out(1.1, 0.42)" }
+    },
+    {
+      name: "✦ 22. زنبرك مرن مع تمدد",
+      from: { opacity: 0, scale: 0.65 },
+      to: { opacity: 1, scale: 1, duration: 1.05, ease: "elastic.out(1.2, 0.35)" }
+    },
+    {
+      name: "✦ 23. ذبذبة مغناطيسية مائلة",
+      from: { opacity: 0, x: 75, skewX: -12 },
+      to: { opacity: 1, x: 0, skewX: 0, duration: 0.95, ease: "elastic.out(1, 0.45)" }
+    },
+    {
+      name: "✦ 24. اهتزاز زنبركي هادئ عند الوصول",
+      from: { opacity: 0, y: -65, rotation: 6 },
+      to: { opacity: 1, y: 0, rotation: 0, duration: 0.95, ease: "elastic.out(1, 0.5)" }
+    },
+
+    // --- 5. الانزلاقات والتمدد والقص (Slides, Skews & Stretches) ---
+    {
+      name: "✦ 25. انزلاق سلس من اليمين",
+      from: { opacity: 0, x: 70 },
+      to: { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }
+    },
+    {
+      name: "✦ 26. انزلاق سلس من اليسار",
+      from: { opacity: 0, x: -70 },
+      to: { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }
+    },
+    {
+      name: "✦ 27. صعود ناعم من الأسفل",
+      from: { opacity: 0, y: 65 },
+      to: { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }
+    },
+    {
+      name: "✦ 28. هبوط ناعم من الأعلى",
+      from: { opacity: 0, y: -65 },
+      to: { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }
+    },
+    {
+      name: "✦ 29. تمدد أفقي كالمطاط",
+      from: { opacity: 0, scaleX: 0.4, scaleY: 1.12 },
+      to: { opacity: 1, scaleX: 1, scaleY: 1, duration: 0.7, ease: "expo.out" }
+    },
+    {
+      name: "✦ 30. تمدد رأسي كالمطاط",
+      from: { opacity: 0, scaleY: 0.4, scaleX: 1.12 },
+      to: { opacity: 1, scaleY: 1, scaleX: 1, duration: 0.7, ease: "expo.out" }
+    },
+    {
+      name: "✦ 31. قص مائل جانبي",
+      from: { opacity: 0, skewX: 18, x: 60 },
+      to: { opacity: 1, skewX: 0, x: 0, duration: 0.65, ease: "power3.out" }
+    },
+    {
+      name: "✦ 32. انزلاق قطري مائل",
+      from: { opacity: 0, x: 75, y: 45 },
+      to: { opacity: 1, x: 0, y: 0, duration: 0.65, ease: "power2.out" }
+    },
+
+    // --- 6. تأثيرات بصرية وعمق (Blur, Depth & Zoom) ---
+    {
+      name: "✦ 33. تركيز بصري من ضبابية",
+      from: { opacity: 0, filter: "blur(14px)", scale: 1.05 },
+      to: { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.75, ease: "power2.out" }
+    },
+    {
+      name: "✦ 34. خروج من العمق مع ضبابية",
+      from: { opacity: 0, filter: "blur(10px)", scale: 0.8 },
+      to: { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.75, ease: "power3.out" }
+    },
+    {
+      name: "✦ 35. تقريب سينمائي للداخل",
+      from: { opacity: 0, scale: 0.85 },
+      to: { opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" }
+    },
+    {
+      name: "✦ 36. تلاشي نقي هادئ",
+      from: { opacity: 0 },
+      to: { opacity: 1, duration: 0.55, ease: "power2.out" }
+    }
+  ];
+
+const RANDOM_VALUE = "random";
+  let currentIndex = 0;
+  let isRandomMode = true;
+  let lastRandomIndex = -1;
+
+  const selectEl = document.getElementById("transition-effect-select");
+  const cycleBtn = document.getElementById("cycle-transition-btn");
+
+  let isSelectInteracting = false;
+  let originalHideControls = null;
+  let hideTimerBackup = null;
+
+  function applyDefaultRandomSelection() {
+    isRandomMode = true;
+    if (!selectEl) return;
+
+    const randomOption = Array.from(selectEl.options || []).find(
+      function (opt) {
+        return opt.value === RANDOM_VALUE;
+      }
+    );
+
+    if (randomOption) {
+      randomOption.selected = true;
+      randomOption.defaultSelected = true;
+    }
+
+    selectEl.value = RANDOM_VALUE;
+  }
+
+  function setControlsLock(locked) {
+    isSelectInteracting = locked;
+    const controlsBar = document.getElementById("controls-bar");
+    if (controlsBar) {
+      if (locked) {
+        controlsBar.classList.remove("hidden", "auto-hidden", "is-hidden");
+        controlsBar.style.opacity = "1";
+        controlsBar.style.pointerEvents = "auto";
+      } else {
+        controlsBar.style.removeProperty("opacity");
+        controlsBar.style.removeProperty("pointer-events");
+      }
+    }
+  }
+
+  // التفاف آمن حول أي دالة إخفاء للشريط السفلي إن وُجدت باسم شائع
+  ["hideControlsBar", "hideControls", "scheduleHideControls"].forEach(function (fnName) {
+    if (typeof window[fnName] === "function") {
+      const prevFn = window[fnName];
+      window[fnName] = function () {
+        if (isSelectInteracting || (selectEl && document.activeElement === selectEl)) {
+          return;
+        }
+        return prevFn.apply(this, arguments);
+      };
+    }
+  });
+
+  if (selectEl) {
+    // ضبط "عشوائي" كخيار افتراضي فوري وتأكيده بعد اكتمال التحميل
+    applyDefaultRandomSelection();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applyDefaultRandomSelection);
+    }
+    window.addEventListener("load", applyDefaultRandomSelection);
+
+    // عند النقر أو التركيز على القائمة (أو فتح خياراتها)
+    selectEl.addEventListener("pointerdown", function () {
+      setControlsLock(true);
+    });
+
+    selectEl.addEventListener("focus", function () {
+      setControlsLock(true);
+    });
+
+    // عند اختيار عنصر أو إغلاق القائمة أو فقدان التركيز
+    selectEl.addEventListener("change", function () {
+      if (this.value === RANDOM_VALUE) {
+        isRandomMode = true;
+      } else {
+        isRandomMode = false;
+        const parsed = parseInt(this.value, 10);
+        if (!Number.isNaN(parsed) && TRANSITION_PRESETS[parsed]) {
+          currentIndex = parsed;
+        }
+      }
+
+this.blur();
+      document.body.setAttribute("tabindex", "-1");
+      document.body.focus({ preventScroll: true });
+
+      // إعادة تشغيل الحركة فوراً على الشريحة الحالية
+      if (typeof window.replayCurrentSlide === "function") {
+        window.replayCurrentSlide();
+      }
+
+      setTimeout(function () {
+        if (document.activeElement !== selectEl) {
+          setControlsLock(false);
+        }
+      }, 200);
+    });
+
+    selectEl.addEventListener("blur", function () {
+      setTimeout(function () {
+        setControlsLock(false);
+      }, 200);
+    });
+
+    // أثناء التنقل بالأسهم داخل القائمة المفتوحة
+    selectEl.addEventListener("keydown", function (e) {
+      if (["ArrowDown", "ArrowUp", "Enter", "Escape", " "].includes(e.key)) {
+        setControlsLock(true);
+        if (e.key === "Escape" || e.key === "Enter") {
+          setTimeout(function () {
+            setControlsLock(false);
+          }, 200);
+        }
+      }
+    });
+  }
+
+  // فك القفل بأمان إذا نقر المستخدم خارج القائمة
+  document.addEventListener("pointerdown", function (e) {
+    if (!isSelectInteracting) return;
+    if (selectEl && !selectEl.contains(e.target)) {
+      setTimeout(function () {
+        setControlsLock(false);
+      }, 150);
+    }
+  });
+
+  if (selectEl) {
+    selectEl.innerHTML = "";
+
+    const randomOpt = document.createElement("option");
+    randomOpt.value = RANDOM_VALUE;
+    randomOpt.textContent = "✦ ⇄ عشوائي";
+    selectEl.appendChild(randomOpt);
+
+    TRANSITION_PRESETS.forEach(function (preset, idx) {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = preset.name;
+      selectEl.appendChild(opt);
+    });
+
+    selectEl.value = String(currentIndex);
+
+    selectEl.addEventListener("change", function () {
+      if (this.value === RANDOM_VALUE) {
+        isRandomMode = true;
+        return;
+      }
+      isRandomMode = false;
+      const parsed = parseInt(this.value, 10);
+      if (!Number.isNaN(parsed) && TRANSITION_PRESETS[parsed]) {
+        currentIndex = parsed;
+      }
+    });
+  }
+
+  if (cycleBtn) {
+    cycleBtn.addEventListener("click", function () {
+      isRandomMode = false;
+      currentIndex = (currentIndex + 1) % TRANSITION_PRESETS.length;
+      if (selectEl) {
+        selectEl.value = String(currentIndex);
+      }
+    });
+  }
+
+  function pickPresetForTransition() {
+    if (!isRandomMode) {
+      return TRANSITION_PRESETS[currentIndex] || TRANSITION_PRESETS[0];
+    }
+    if (TRANSITION_PRESETS.length === 1) return TRANSITION_PRESETS[0];
+
+    let nextIdx = Math.floor(Math.random() * TRANSITION_PRESETS.length);
+    if (nextIdx === lastRandomIndex) {
+      nextIdx = (nextIdx + 1) % TRANSITION_PRESETS.length;
+    }
+    lastRandomIndex = nextIdx;
+    return TRANSITION_PRESETS[nextIdx];
+  }
+
+  function applySelectedSlideTransition(slideEl) {
+    if (!slideEl) return;
+    const preset = pickPresetForTransition();
+    const targets = getTargets(slideEl);
+
+    gsap.killTweensOf(targets);
+    gsap.set(targets, { clearProps: CLEAN_PROPS });
+
+    const toVars = Object.assign({}, preset.to, {
+      stagger: targets.length > 1 ? 0.06 : 0,
+      onComplete: function () {
+        gsap.set(targets, { clearProps: CLEAN_PROPS });
+      }
+    });
+
+    gsap.fromTo(targets, preset.from, toVars);
+  }
+
+  const originalAnimateSlideIn =
+    typeof window.animateSlideIn === "function" ? window.animateSlideIn : null;
+
+  window.animateSlideIn = function (slideEl) {
+    if (originalAnimateSlideIn) {
+      originalAnimateSlideIn(slideEl);
+    }
+    applySelectedSlideTransition(slideEl);
+  };
+})();
+
+  function goToSlide(index) {
+    if (index < 0 || index >= slides.length || index === currentSlide || isTransitioning) return;
+
+    isTransitioning = true;
+    const outgoing = slides[currentSlide];
+    const incoming = slides[index];
+
+    gsap.killTweensOf(slides);
+
+    gsap.to(outgoing, {
+      opacity: 0,
+      duration: 0.18,
+      onComplete: () => {
+        outgoing.classList.remove('active');
+        gsap.set(outgoing, { clearProps: "all" });
+
+        incoming.classList.add('active');
+        currentSlide = index;
+        updateUI();
+        animateSlideIn(incoming);
+
+        isTransitioning = false;
+      }
+    });
+  }
+
+  function replayCurrentSlide() {
+    animateSlideIn(slides[currentSlide]);
+  }
+
+  function updateUI() {
+    slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+    const pct = ((currentSlide + 1) / slides.length) * 100;
+    progressFill.style.width = `${pct}%`;
+  }
+
+  function buildOverview() {
+    overviewGrid.innerHTML = '';
+    slides.forEach((s, idx) => {
+      const card = document.createElement('div');
+      card.className = `thumb-card ${idx === currentSlide ? 'current' : ''}`;
+      card.tabIndex = 0;
+      const label = idx === 0 ? 'غلاف العرض' : (idx === slides.length - 1 ? 'الشريحة الختامية' : `شريحة ${idx < 10 ? '0' + idx : idx}`);
+      card.innerHTML = `
+        <div style="color: var(--pal-rust); font-weight: 800; font-size:0.88rem; margin-bottom: 4px;">${label}</div>
+        <div style="font-family: 'Cairo'; font-size: 0.98rem; font-weight: 700; line-height:1.35;">${s.getAttribute('data-title')}</div>
+      `;
+      card.onclick = () => {
+        toggleOverview();
+        goToSlide(idx);
+      };
+      overviewGrid.appendChild(card);
+    });
+  }
+
+  function toggleOverview() {
+    if (!overviewModal.classList.contains('open')) {
+      buildOverview();
+      overviewModal.classList.add('open');
+      setTimeout(() => {
+        const cards = overviewGrid.querySelectorAll('.thumb-card');
+        if (cards[currentSlide]) {
+          cards[currentSlide].focus();
+        } else if (cards[0]) {
+          cards[0].focus();
+        }
+      }, 50);
+    } else {
+      overviewModal.classList.remove('open');
+    }
+  }
+
+  function toggleFullscreen() {
+    const elem = document.getElementById('stage-container');
+    if (!document.fullscreenElement) {
+      elem.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen();
+    }
+  }
+
+  document.getElementById('next-btn').onclick = () => goToSlide(currentSlide + 1);
+  document.getElementById('prev-btn').onclick = () => goToSlide(currentSlide - 1);
+
+  document.addEventListener('keydown', (e) => {
+    const key = e.key.toLowerCase();
+    const code = e.code;
+
+    if (overviewModal.classList.contains('open')) {
+      if (key === 'w' || code === 'KeyW') {
+        e.preventDefault();
+        setAspectRatio('16:9');
+        return;
+      } else if (key === 's' || code === 'KeyS') {
+        e.preventDefault();
+        setAspectRatio('4:3');
+        return;
+      }
+      const cards = Array.from(overviewGrid.querySelectorAll('.thumb-card'));
+      let activeIdx = cards.findIndex(c => c === document.activeElement);
+      if (activeIdx === -1) activeIdx = currentSlide;
+      let cols = 1;
+      if (cards.length > 1) {
+        const top0 = cards[0].getBoundingClientRect().top;
+        for (let i = 1; i < cards.length; i++) {
+          if (Math.abs(cards[i].getBoundingClientRect().top - top0) < 5) cols++;
+          else break;
+        }
+      }
+
+      if (/^[1-9]$/.test(e.key) || (code && code.startsWith('Digit'))) {
+        const targetNum = parseInt(e.key || code.slice(-1), 10);
+        if (targetNum >= 1 && targetNum <= cards.length) {
+          e.preventDefault();
+          cards[targetNum - 1]?.focus();
+          return;
+        }
+      }
+
+      if (key === 'arrowright' || code === 'ArrowRight') {
+        e.preventDefault();
+        activeIdx = Math.max(0, activeIdx - 1);
+        cards[activeIdx]?.focus();
+        return;
+      } else if (key === 'arrowleft' || code === 'ArrowLeft') {
+        e.preventDefault();
+        activeIdx = Math.min(cards.length - 1, activeIdx + 1);
+        cards[activeIdx]?.focus();
+        return;
+      } else if (key === 'arrowup' || code === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = Math.max(0, activeIdx - cols);
+        cards[activeIdx]?.focus();
+        return;
+      } else if (key === 'arrowdown' || code === 'ArrowDown') {
+        e.preventDefault();
+        activeIdx = Math.min(cards.length - 1, activeIdx + cols);
+        cards[activeIdx]?.focus();
+        return;
+      } else if (key === 'enter' || code === 'Enter' || code === 'NumpadEnter') {
+        e.preventDefault();
+        if (document.activeElement && document.activeElement.classList.contains('thumb-card')) {
+          document.activeElement.click();
+        }
+        return;
+      } else if (key === 'o' || code === 'KeyO' || key === 'escape' || code === 'Escape') {
+        e.preventDefault();
+        toggleOverview();
+        return;
+      } else if (key === 'f' || code === 'KeyF') {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      return;
+    }
+
+    if (/^[0-9]$/.test(e.key) || (code && (code.startsWith('Digit') || code.startsWith('Numpad')) && !isNaN(parseInt(code.slice(-1))))) {
+      const digit = /^[0-9]$/.test(e.key) ? e.key : code.slice(-1);
+      slideNumberBuffer += digit;
+
+      if (slideBufferTimer) clearTimeout(slideBufferTimer);
+      slideBufferTimer = setTimeout(() => {
+        slideNumberBuffer = '';
+        slideBufferTimer = null;
+      }, 1500);
+      return;
+    }
+
+    if ((e.key === 'Enter' || code === 'Enter' || code === 'NumpadEnter') && slideNumberBuffer.length > 0) {
+      e.preventDefault();
+      const targetSlideNum = parseInt(slideNumberBuffer, 10);
+      slideNumberBuffer = '';
+      if (slideBufferTimer) {
+        clearTimeout(slideBufferTimer);
+        slideBufferTimer = null;
+      }
+
+      if (targetSlideNum >= 1 && targetSlideNum <= slides.length) {
+        goToSlide(targetSlideNum - 1);
+      }
+      return;
+    }
+
+    if (key === 'f' || code === 'KeyF') {
+      e.preventDefault();
+      toggleFullscreen();
+      return;
+    }
+
+    if (key === 'o' || code === 'KeyO') {
+      e.preventDefault();
+      toggleOverview();
+      return;
+    }
+
+    if (key === 'w' || code === 'KeyW') {
+      e.preventDefault();
+      setAspectRatio('16:9');
+      return;
+    }
+
+    if (key === 's' || code === 'KeyS') {
+      e.preventDefault();
+      setAspectRatio('4:3');
+      return;
+    }
+
+    if (key === 'r' || code === 'KeyR') {
+      e.preventDefault();
+      replayCurrentSlide();
+      return;
+    }
+
+if (key === 'arrowdown' || code === 'ArrowDown' || key === 'arrowup' || code === 'ArrowUp') {
+      e.preventDefault();
+      const selectEl = document.getElementById('transition-effect-select');
+      const total = selectEl ? selectEl.options.length : 0;
+      if (selectEl && total > 0) {
+        const dir = (key === 'arrowdown' || code === 'ArrowDown') ? 1 : -1;
+        const nextIdx = (selectEl.selectedIndex + dir + total) % total;
+        selectEl.selectedIndex = nextIdx;
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return;
+    }
+
+
+if (key === 'arrowleft' || code === 'ArrowLeft') {
+      goToSlide(currentSlide + 1);
+    } else if (key === 'arrowright' || code === 'ArrowRight') {
+      goToSlide(currentSlide - 1);
+    }
+  });
+
+
+		 // --- التشغيل التلقائي للشرائح ---
+  const autoplayToggleBtn = document.getElementById('autoplay-toggle-btn');
+  const autoplayIntervalSelect = document.getElementById('autoplay-interval-select');
+  const autoplayIcon = document.getElementById('autoplay-icon');
+
+  let isAutoplayActive = false;
+  let autoplayTimer = null;
+
+  function clearAutoplayTimer() {
+    if (autoplayTimer) {
+      clearTimeout(autoplayTimer);
+      autoplayTimer = null;
+    }
+  }
+
+  function updateAutoplayButtonUI() {
+    if (!autoplayToggleBtn) return;
+    autoplayToggleBtn.classList.toggle('is-playing', isAutoplayActive);
+    autoplayToggleBtn.setAttribute('aria-pressed', String(isAutoplayActive));
+    if (autoplayIcon) {
+      autoplayIcon.className = isAutoplayActive ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+    }
+  }
+
+  function scheduleNextAutoplayStep() {
+    clearAutoplayTimer();
+    if (!isAutoplayActive) return;
+
+    const delayMs = parseInt(autoplayIntervalSelect?.value || '5000', 10);
+    autoplayTimer = setTimeout(() => {
+      if (!isAutoplayActive) return;
+
+      if (currentSlide < slides.length - 1) {
+        goToSlide(currentSlide + 1);
+        scheduleNextAutoplayStep();
+      } else {
+        // إيقاف تلقائي عند الوصول إلى آخر شريحة
+        stopAutoplay();
+      }
+    }, delayMs);
+  }
+
+  function startAutoplay() {
+    if (currentSlide >= slides.length - 1) {
+      goToSlide(0);
+    }
+    isAutoplayActive = true;
+    updateAutoplayButtonUI();
+    scheduleNextAutoplayStep();
+  }
+
+  function stopAutoplay() {
+    isAutoplayActive = false;
+    clearAutoplayTimer();
+    updateAutoplayButtonUI();
+  }
+
+  function toggleAutoplay() {
+    if (isAutoplayActive) {
+      stopAutoplay();
+    } else {
+      startAutoplay();
+    }
+  }
+
+  autoplayToggleBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleAutoplay();
+  });
+
+  autoplayIntervalSelect?.addEventListener('change', () => {
+    autoplayIntervalSelect.blur();
+    if (isAutoplayActive) {
+      scheduleNextAutoplayStep();
+    }
+  });
+
+// مفتاح الاختصار (P) لتشغيل وإيقاف التشغيل التلقائي
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (overviewModal.classList.contains('open')) return;
+
+    if (e.key.toLowerCase() === 'p' || e.code === 'KeyP') {
+      e.preventDefault();
+      toggleAutoplay();
+    }
+  });
+
+
+// مفتاح الاختصار (B) لإعادة العرض من البداية
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (overviewModal.classList.contains('open')) return;
+
+    if (e.key.toLowerCase() === 'b' || e.code === 'KeyB') {
+      e.preventDefault();
+      goToSlide(0);
+    }
+  });
+
+
+// --- السحب باللمس: يمين/يسار للشرائح، وأعلى/أسفل لتغيير الانتقالات ---
+  (function () {
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let isTrackingTouch = false;
+    const minSwipeDistance = 55; // الحد الأدنى لمسافة السحب بالبكسل
+
+    function isAnyInfoModalOpen() {
+      const aboutModal = document.getElementById('about-modal');
+      const helpModal = document.getElementById('help-modal');
+      return (aboutModal && !aboutModal.hidden) || (helpModal && !helpModal.hidden);
+    }
+
+    function isIgnoredTouchTarget(target) {
+      if (!target || !target.closest) return false;
+      return Boolean(
+        target.closest('.controls-bar') ||
+        target.closest('#overview-modal') ||
+        target.closest('.info-modal-card') ||
+        target.closest('button, select, input, textarea, a')
+      );
+    }
+
+    function stepTransitionEffect(direction) {
+      const selectEl = document.getElementById('transition-effect-select');
+      const total = selectEl ? selectEl.options.length : 0;
+      if (selectEl && total > 0) {
+        const nextIdx = (selectEl.selectedIndex + direction + total) % total;
+        selectEl.selectedIndex = nextIdx;
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+
+    deck.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (overviewModal.classList.contains('open') || isAnyInfoModalOpen()) return;
+      if (isIgnoredTouchTarget(e.target)) return;
+
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      isTrackingTouch = true;
+    }, { passive: true });
+
+    deck.addEventListener('touchend', (e) => {
+      if (!isTrackingTouch) return;
+      isTrackingTouch = false;
+
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      if (overviewModal.classList.contains('open') || isAnyInfoModalOpen()) return;
+
+      const deltaX = e.changedTouches[0].clientX - touchStartX;
+      const deltaY = e.changedTouches[0].clientY - touchStartY;
+
+      const absX = Math.abs(deltaX);
+      const absY = Math.abs(deltaY);
+
+      if (Math.max(absX, absY) < minSwipeDistance) return;
+
+      // حركة أفقية أوضح: يمين (deltaX > 0) للشريحة التالية، ويسار (deltaX < 0) للسابقة
+      if (absX > absY) {
+        if (deltaX > 0) {
+          goToSlide(currentSlide + 1);
+        } else {
+          goToSlide(currentSlide - 1);
+        }
+      } else {
+        // حركة رأسية أوضح: سحب لأسفل (deltaY > 0) مثل ArrowDown، وسحب لأعلى (deltaY < 0) مثل ArrowUp
+        if (deltaY > 0) {
+          stepTransitionEffect(1);
+        } else {
+          stepTransitionEffect(-1);
+        }
+      }
+    }, { passive: true });
+
+    deck.addEventListener('touchcancel', () => {
+      isTrackingTouch = false;
+    }, { passive: true });
+  })();
+
+
+  updateUI();
+  animateSlideIn(slides[0]);
+
+(function () {
+  // حفظ أي تعريف سابق لدالة setAspectRatio إن وُجد لتفادي فقدان أي منطق داخلي
+  const previousSetAspectRatio =
+    typeof window.setAspectRatio === "function" ? window.setAspectRatio : null;
+
+  function applyAspectClassesAndButtons(targetRatio) {
+    const btn43 = document.getElementById("btn-4-3");
+    const btn169 = document.getElementById("btn-16-9");
+
+    if (btn43) {
+      btn43.classList.toggle("active", targetRatio === "4:3");
+      btn43.setAttribute("aria-pressed", String(targetRatio === "4:3"));
+    }
+    if (btn169) {
+      btn169.classList.toggle("active", targetRatio === "16:9");
+      btn169.setAttribute("aria-pressed", String(targetRatio === "16:9"));
+    }
+
+    const containers = document.querySelectorAll(
+      ".presentation-stage, .slides-wrapper, .deck-stage, .slide-container, .stage, .slide"
+    );
+
+    containers.forEach(function (el) {
+      el.classList.remove("ratio-4-3", "ratio-16-9", "aspect-4-3", "aspect-16-9");
+      if (targetRatio === "4:3") {
+        el.classList.add("ratio-4-3", "aspect-4-3");
+      } else {
+        el.classList.add("ratio-16-9", "aspect-16-9");
+      }
+      el.dataset.aspectRatio = targetRatio;
+    });
+
+    if (typeof window.updateSlideScale === "function") {
+      window.updateSlideScale();
+    } else if (typeof window.rescaleSlides === "function") {
+      window.rescaleSlides();
+    }
+  }
+
+  // دالة التبديل الأساسية بين 4:3 و 16:9
+  window.setAspectRatio = function (ratio) {
+    const targetRatio = ratio === "16:9" ? "16:9" : "4:3";
+    window.currentAspectRatio = targetRatio;
+
+    if (previousSetAspectRatio && previousSetAspectRatio !== window.setAspectRatio) {
+      try {
+        previousSetAspectRatio.call(this, targetRatio);
+      } catch (e) {}
+    }
+
+    applyAspectClassesAndButtons(targetRatio);
+  };
+
+  // جعل 4:3 هو الوضع التلقائي فور جاهزية الصفحة
+  function initDefault43() {
+    window.setAspectRatio("4:3");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initDefault43);
+  } else {
+    initDefault43();
+  }
+
+  window.addEventListener("load", function () {
+    initDefault43();
+    setTimeout(initDefault43, 150);
+  });
+
+  // تفعيل وضع ملء الشاشة عند أول نقرة أو ضغطة مفتاح حقيقية من المستخدم
+  function requestFullscreenOnRealGesture() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      cleanupGestureListeners();
+      return;
+    }
+
+    if (typeof window.toggleFullscreen === "function") {
+      try {
+        window.toggleFullscreen();
+      } catch (e) {}
+    } else {
+      const root = document.documentElement;
+      const req =
+        root.requestFullscreen ||
+        root.webkitRequestFullscreen ||
+        root.mozRequestFullScreen ||
+        root.msRequestFullscreen;
+
+      if (typeof req === "function") {
+        try {
+          req.call(root);
+        } catch (e) {}
+      }
+    }
+
+    cleanupGestureListeners();
+  }
+
+  function handleTrustedGesture(event) {
+    // التحقق من أن الحدث حقيقي وصادر من المستخدم وليس مصطنعاً برمجياً
+    if (!event || event.isTrusted !== true) return;
+    requestFullscreenOnRealGesture();
+  }
+
+  function cleanupGestureListeners() {
+    document.removeEventListener("pointerdown", handleTrustedGesture, true);
+    document.removeEventListener("keydown", handleTrustedGesture, true);
+  }
+
+  document.addEventListener("pointerdown", handleTrustedGesture, { capture: true, passive: true });
+  document.addEventListener("keydown", handleTrustedGesture, { capture: true, passive: true });
+})();
+
+
+(() => {
+  const openAboutBtn = document.getElementById("open-about-modal-btn");
+  const openHelpBtn = document.getElementById("open-help-modal-btn");
+  const aboutModal = document.getElementById("about-modal");
+  const helpModal = document.getElementById("help-modal");
+
+  function openModal(modal) {
+    if (!modal) return;
+    modal.hidden = false;
+  }
+
+  function closeModal(modal) {
+    if (!modal) return;
+    modal.hidden = true;
+  }
+
+  function closeAllModals() {
+    closeModal(aboutModal);
+    closeModal(helpModal);
+  }
+
+  openAboutBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeModal(helpModal);
+    openModal(aboutModal);
+  });
+
+  openHelpBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeModal(aboutModal);
+    openModal(helpModal);
+  });
+
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-close-modal");
+      closeModal(document.getElementById(targetId));
+    });
+  });
+
+  [aboutModal, helpModal].forEach((modal) => {
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal(modal);
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAllModals();
+  });
+})();
+
+
+</script>
+</body>
+</html>
